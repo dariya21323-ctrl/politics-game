@@ -186,27 +186,59 @@ body.hurry #bar{background:#e0574f}
 .f-bands .br{color:var(--gold);font-weight:700;direction:ltr;text-align:right}
 .final #again{margin-top:18px}
 
-/* התשובה ששוקעת: מסגרת אחרת מתיבת המענה (לוחית כהה עם מסגרת זהב כפולה), ותווית "+שנים" בצד */
-.dock.sinking .dock-in{background:linear-gradient(180deg,#1c2639f2,#101725f2);border:2px solid var(--gold);border-radius:14px;box-shadow:0 0 0 5px #0e1420,0 0 0 6px #d9a84e66,0 14px 34px #000b}
+/* התשובה ששוקעת: תיבה כהה וזוהרת, הכיתוב בזהב זוהר, בלי השנה (השנה מופיעה רק במד) */
+.dock.sinking .sink-year{display:none!important}
+.dock.sinking .dock-in{max-width:max-content;min-width:200px;background:#070b12f0;border:1.5px solid #d9a84eb3;border-radius:12px;padding:8px 22px;
+  box-shadow:0 0 0 1px #000,0 0 22px #d9a84e55,0 0 60px #d9a84e22,0 14px 30px #000c}
 .dock.sinking .dock-in::before{display:none}
-.dock.sinking input{border:none;background:transparent;font-size:24px;padding-block:4px;font-family:"Frank Ruhl Libre",serif;font-weight:900}
+.dock.sinking input{border:none;background:transparent;padding:4px 0;font:700 22px/1.2 "Assistant",sans-serif;letter-spacing:.08em;color:#f3d48c;
+  text-shadow:0 0 6px #d9a84ecc,0 0 16px #d9a84e88;field-sizing:content;min-width:6ch;max-width:min(70vw,520px)}
 .sink-gain{display:none}
 .dock.sinking .sink-gain{display:inline-flex;align-items:center;gap:5px;position:absolute;top:50%;right:calc(100% + 16px);translate:0 -50%;white-space:nowrap;
   background:#0e1420e6;border:1px solid #d9a84e99;border-radius:999px;padding:5px 12px 5px 10px;color:var(--gold);font-weight:700;font-size:15px;direction:rtl;
   animation:gainIn .5s .35s cubic-bezier(.3,1.6,.5,1) both}
 .sink-gain svg{width:13px;height:13px;flex:none}
 @keyframes gainIn{from{opacity:0;transform:translateX(14px) scale(.7)}to{opacity:1;transform:none}}
-@media(max-width:700px){.dock.sinking .sink-gain{right:auto;left:10px;font-size:13px;padding:4px 9px}.dock.sinking input{padding-left:96px;font-size:21px}.dock.sinking .sink-year{padding-left:96px}}
+@media(max-width:700px){.dock.sinking .sink-gain{right:auto;left:50%;top:calc(100% + 10px);translate:-50% 0;font-size:13px;padding:4px 9px}.dock.sinking input{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.dock.sinking .sink-gain{animation:none}}
 
-/* מסך התוצאה: סמל הדרגה מופיע ראשון, ואחריו הנתונים בזה אחר זה */
-.result.staged{animation:none}
-.result.staged .rank-icon{animation:iconPop .7s cubic-bezier(.3,1.5,.5,1) both}
+/* מסך התוצאה: הסמל מופיע לבד, גדול, באמצע ובלי תיבה. אחר כך הוא מתכווץ למקומו, התיבה מופיעה, והנתונים אחריה */
+.result.staged{animation:cardIn 1.8s ease-out both}
+.result.staged::before{animation:outlineIn 1.8s ease-out both}
+.result.staged .rank-icon{animation:iconSolo 1.8s cubic-bezier(.4,0,.2,1) both}
 .result.staged .rank-label,.result.staged .rank,.result.staged .pts,.result.staged .moved,.result.staged .next{animation:fadeUp .45s ease-out both}
-.result.staged .rank-label,.result.staged .rank{animation-delay:.9s}
-.result.staged .pts{animation-delay:1.25s}
-.result.staged .moved{animation-delay:1.55s}
-.result.staged .next{animation-delay:1.9s}
-@keyframes iconPop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.18)}100%{transform:scale(1)}}
+.result.staged .rank-label,.result.staged .rank{animation-delay:1.65s}
+.result.staged .pts{animation-delay:1.9s}
+.result.staged .moved{animation-delay:2.1s}
+.result.staged .next{animation-delay:2.35s}
+@keyframes iconSolo{
+  0%{opacity:0;transform:translateY(var(--iy,0)) scale(.4)}
+  22%{opacity:1;transform:translateY(var(--iy,0)) scale(2.7)}
+  32%{transform:translateY(var(--iy,0)) scale(2.4)}
+  64%{transform:translateY(var(--iy,0)) scale(2.4)}
+  100%{opacity:1;transform:none}}
+@keyframes cardIn{0%,70%{background-color:transparent;box-shadow:none;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}}
+@keyframes outlineIn{0%,72%{opacity:0}100%{opacity:1}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.result.staged *{animation:none!important}}
+
+/* ---------- מסך הפתיחה: התמונה, תזוזה, אורות, מעבר לכוכבים וכפתור מרחף ---------- */
+.intro-art{position:absolute;inset:0;overflow:hidden;background:#04060b}
+.intro-stars{position:absolute;inset:0;width:100%;height:100%}
+.intro-stars .tw0{animation:twinkle 3.2s ease-in-out infinite}
+.intro-stars .tw1{animation:twinkle 4.4s ease-in-out -1.5s infinite}
+.intro-stars .tw2{animation:twinkle 5.6s ease-in-out -3s infinite}
+@keyframes twinkle{50%{opacity:.08}}
+.intro-frame{position:absolute;left:50%;top:0;height:86%;aspect-ratio:16/9;min-width:100%;translate:-50% 0;
+  -webkit-mask-image:linear-gradient(#000 52%,transparent 100%);mask-image:linear-gradient(#000 52%,transparent 100%);
+  animation:kenburns 38s ease-in-out infinite alternate;transform-origin:50% 40%}
+.intro-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@keyframes kenburns{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.1) translate(-1.5%,-1%)}}
+.flick{position:absolute;width:5vmin;height:5vmin;translate:-50% -50%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#ffd58acc 0,#ffb24d55 35%,transparent 70%);mix-blend-mode:screen;animation:flicker 2.4s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:.55;transform:scale(1)}20%{opacity:.9;transform:scale(1.12)}45%{opacity:.4;transform:scale(.92)}70%{opacity:.8;transform:scale(1.06)}}
+.intro-shade{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 48% 38% at 50% 46%,#04060bc4 0,#04060b66 55%,transparent 100%),linear-gradient(transparent 70%,#04060b 96%)}
+.start{animation:btnFloat 3.4s ease-in-out infinite}
+@keyframes btnFloat{0%,100%{translate:0 0;box-shadow:0 0 0 6px #d9a84e33,0 12px 30px #000a}50%{translate:0 -9px;box-shadow:0 0 0 9px #d9a84e22,0 0 34px #d9a84e66,0 22px 36px #000b}}
+@media(prefers-reduced-motion:reduce){.intro-frame,.flick,.intro-stars circle,.start{animation:none!important}}

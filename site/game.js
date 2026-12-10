@@ -210,7 +210,10 @@ function countYears(from, to, done) {
 function showResult(T, from, to, key) {
   $('qCard').hidden = true; $('dock').hidden = true; $('result').hidden = false;
   // קודם מופיע סמל הדרגה לבד, ורק אחריו הנתונים אחד אחרי השני
-  $('result').classList.remove('staged'); void $('result').offsetWidth; $('result').classList.add('staged');
+  $('result').classList.remove('staged'); void $('result').offsetWidth;
+  const rc = $('result').getBoundingClientRect(), ic = $('rankIcon').getBoundingClientRect();
+  $('result').style.setProperty('--iy', ((rc.top + rc.height / 2) - (ic.top + ic.height / 2)) + 'px');   // המרחק ממקום הסמל למרכז הכרטיס
+  $('result').classList.add('staged');
   $('rankIcon').innerHTML = iconSvg(key); $('rankIcon').className = 'rank-icon ' + key;
   $('rank').textContent = T.n;
   $('pts').textContent = `+${T.p} נקודות`;
@@ -233,7 +236,7 @@ function endGame() {
     $('fDay').textContent = 'יום #1 הסתיים';
     $('fScore').textContent = score;
     $('fYear').textContent = fmtYear(yearAt(progress)); $('fEra').textContent = eraAt(progress);
-    let best = score; try { best = Math.max(score, +localStorage.getItem('hegemon.best') || 0); localStorage.setItem('hegemon.best', best); } catch (e) {}
+    let best = score; try { best = Math.max(score, +localStorage.getItem('mandate.best') || 0); localStorage.setItem('mandate.best', best); } catch (e) {}
     $('fBest').textContent = best;
     drawFinal();
     $('review').innerHTML = '';
