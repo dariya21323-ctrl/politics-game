@@ -21,6 +21,29 @@ const TIERS = {
 };
 const TIER_ORDER = ['elite', 'parliament', 'ruler', 'bourgeois'];
 
+// סמל לכל דרגה (SVG מקורי, בצבע זהב)
+const laurel = (() => {   // זר דפנה: שני ענפים שעולים מלמטה ונפתחים למעלה
+  let l = '';
+  for (let i = 0; i < 7; i++) {
+    const th = 110 + i * 19, r = th * Math.PI / 180;
+    const x = 32 + Math.cos(r) * 23, y = 36 + Math.sin(r) * 23;
+    l += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.4" ry="7" transform="rotate(${th} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+    l += `<ellipse cx="${(64 - x).toFixed(1)}" cy="${y.toFixed(1)}" rx="3.4" ry="7" transform="rotate(${-th} ${(64 - x).toFixed(1)} ${y.toFixed(1)})"/>`;
+  }
+  return l;
+})();
+const ICONS = {
+  elite: `${laurel}<path d="M32 22l3 6.2 6.8 1-4.9 4.8 1.2 6.8L32 37.6l-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z"/>`,
+  parliament: `<rect x="31" y="3" width="2" height="8"/><path d="M33 3h7v4h-7z"/><path d="M16 22a16 13 0 0 1 32 0z"/><rect x="10" y="23" width="44" height="4" rx="1"/><rect x="14" y="29" width="5" height="20"/><rect x="24" y="29" width="5" height="20"/><rect x="35" y="29" width="5" height="20"/><rect x="45" y="29" width="5" height="20"/><rect x="8" y="51" width="48" height="6" rx="1.5"/>`,
+  ruler: `<path d="M9 46 5 17l14 11 13-17 13 17 14-11-4 29z"/><circle cx="5" cy="15" r="3.5"/><circle cx="32" cy="9" r="3.5"/><circle cx="59" cy="15" r="3.5"/><rect x="9" y="49" width="46" height="7" rx="2"/>`,
+  bourgeois: `<path d="M21 10h22l-1 30H22z"/><rect x="21.5" y="33" width="21" height="5" fill="#6b4f22"/><path d="M8 44c6-4 42-4 48 0 0 4-6 6-24 6S8 48 8 44z"/>`,
+  prole: `<g transform="rotate(-38 32 34)"><rect x="29" y="22" width="6" height="38" rx="2"/><path d="M16 10h30a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H16l-7-7z"/></g>`
+};
+const iconSvg = k => `<svg viewBox="0 0 64 64" fill="currentColor" stroke="currentColor" stroke-width="0">${ICONS[k]}</svg>`;
+
+// אנימציית כניסה מלמטה
+function slideIn(el) { el.classList.remove('slide-in'); void el.offsetWidth; el.classList.add('slide-in'); }
+
 // ---------- ניקוי איות ----------
 const FINALS = { 'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ף': 'פ', 'ך': 'כ' };
 function norm(s) {
@@ -97,7 +120,7 @@ function showYear(p) { $('year').textContent = fmtYear(yearAt(p)); $('eraName').
 
 function startQuestion() {
   const Q = q();
-  $('result').hidden = true; $('qCard').hidden = false; $('dock').hidden = true;
+  $('result').hidden = true; $('qCard').hidden = false; $('dock').hidden = true; slideIn($('qCard'));
   $('step').textContent = `שאלה ${slotIdx + 1} מתוך ${slots.length}${isBackup ? ' · שאלת גיבוי' : ''}`;
   $('qType').textContent = Q.type === 'מי טען' ? 'מי טען?' : 'מה המושג?';
   $('qText').textContent = Q.text;
@@ -118,7 +141,7 @@ function runTimer() {
     if (phase === 'read') {
       phase = 'answer'; deadline = Date.now() + ANSWER_MS;
       $('bar').style.transform = 'scaleX(1)'; $('phase').textContent = `נשארו ${ANSWER_MS / 1000} שניות`;
-      $('dock').hidden = false; setInput(true);
+      $('dock').hidden = false; slideIn($('dock').firstElementChild); setInput(true);
     }
     else { clearInterval(tick); finish(null); }
   }, 100);
@@ -150,7 +173,7 @@ function finish(ans) {
   log.push({ Q, tierKey, slot: slotIdx, backup: isBackup });
   const from = progress, to = Math.min(MAX_NO_BONUS, progress + T.f);
   progress = to; score += T.p;
-  if (T.f > 0) countYears(from, to, () => showResult(T, from, to)); else showResult(T, from, to);
+  if (T.f > 0) countYears(from, to, () => showResult(T, from, to, tierKey)); else showResult(T, from, to, tierKey);
 }
 function countYears(from, to, done) {
   setPos(to, true);
@@ -161,8 +184,9 @@ function countYears(from, to, done) {
     if (k < 1) requestAnimationFrame(step); else { showYear(to); done(); }
   })(t0);
 }
-function showResult(T, from, to) {
+function showResult(T, from, to, key) {
   $('qCard').hidden = true; $('dock').hidden = true; $('result').hidden = false;
+  $('rankIcon').innerHTML = iconSvg(key); $('rankIcon').className = 'rank-icon ' + key;
   $('rank').textContent = T.n;
   $('pts').textContent = `+${T.p} נקודות`;
   $('moved').textContent = T.f > 0 ? `התקדמת מ־${fmtYear(yearAt(from))} ל־${fmtYear(yearAt(to))}` : 'נשארת במקום';
