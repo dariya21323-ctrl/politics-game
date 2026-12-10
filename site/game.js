@@ -94,13 +94,14 @@ const eraAt = p => ERAS[Math.min(Math.floor(p + 1e-9), ERAS.length - 1)].n;
 // ---------- מצב ----------
 const $ = id => document.getElementById(id);
 let slots = [], slotIdx = 0, isBackup = false, progress = 0, score = 0, log = [];
-let phase = 'idle', deadline = 0, tick = null, pending = null, lastSent = '';
+let started = false, phase = 'idle', deadline = 0, tick = null, pending = null, lastSent = '';
 const q = () => slots[slotIdx][isBackup ? 'backup' : 'main'];
 
 const railPct = p => 5 + 90 * Math.min(p, ERAS.length - 1) / (ERAS.length - 1);
 function drawStrata() {
   const H = innerHeight;
-  $('strata').innerHTML = ERAS.map((e, i) => {
+  const intro = window.INTRO ? `<div class="layer" style="height:${H}px;background:#04060b">${INTRO()}</div>` : '';
+  $('strata').innerHTML = intro + ERAS.map((e, i) => {
     const nxt = (ERAS[i + 1] || e).c;
     const scene = window.SCENES && SCENES[i];
     return scene ? `<div class="layer" style="height:${H}px;background:${e.c}">${scene()}</div>`
@@ -112,11 +113,12 @@ function drawStrata() {
 function setPos(p, animate) {
   const s = $('strata'), pin = $('pin');
   s.style.transition = pin.style.transition = animate ? '' : 'none';
-  s.style.transform = `translateY(${-p * innerHeight}px)`;
+  const off = started && window.INTRO ? 1 : 0;   // שכבת הפתיחה נמצאת מעל מצב הטבע
+  s.style.transform = `translateY(${-(p + off) * innerHeight}px)`;
   pin.style.top = railPct(p) + '%';
   [...$('rail').children].forEach((t, i) => t.classList.toggle('near', Math.abs(p - i) < 0.6)); // תווית שהסמן מכסה
 }
-function showYear(p) { $('year').textContent = fmtYear(yearAt(p)); $('eraName').textContent = eraAt(p); }
+function showYear(p) { const y = fmtYear(yearAt(p)); $('year').textContent = y; $('sinkYear').textContent = y; $('eraName').textContent = eraAt(p); }
 
 function startQuestion() {
   const Q = q();
@@ -173,7 +175,11 @@ function finish(ans) {
   log.push({ Q, tierKey, slot: slotIdx, backup: isBackup });
   const from = progress, to = Math.min(MAX_NO_BONUS, progress + T.f);
   progress = to; score += T.p;
-  if (T.f > 0) countYears(from, to, () => showResult(T, from, to, tierKey)); else showResult(T, from, to, tierKey);
+  if (T.f === 0) return showResult(T, from, to, tierKey);
+  // תשובה נכונה: תיבת התשובה "שוקעת" עם העולם, והשנים נספרות עליה, עד שהיא מגיעה ליעד
+  $('qCard').classList.remove('slide-in'); $('qCard').classList.add('out');
+  const dock = $('dock'); dock.classList.add('sinking'); $('answer').value = ans.display;
+  countYears(from, to, () => setTimeout(() => { dock.classList.remove('sinking'); $('qCard').classList.remove('out'); showResult(T, from, to, tierKey); }, 450));
 }
 function countYears(from, to, done) {
   setPos(to, true);
@@ -239,6 +245,12 @@ $('answer').addEventListener('input', () => { if (pending && $('answer').value.t
 $('again').addEventListener('click', reset);
 addEventListener('resize', drawStrata);
 
-fetch('questions.sample.json').then(r => r.json()).then(d => { slots = d.slots; drawStrata(); showYear(0); startQuestion(); })
+$('start').addEventListener('click', () => {
+  if (!slots.length) return;
+  started = true; document.body.classList.remove('intro'); $('intro').hidden = true;
+  setPos(0, true);                       // יורדים מהקולאז' אל מצב הטבע
+  setTimeout(startQuestion, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1700);
+});
+fetch('questions.sample.json').then(r => r.json()).then(d => { slots = d.slots; drawStrata(); showYear(0); $('step').textContent = ''; })
   .catch(() => { $('qText').textContent = 'לא הצלחתי לטעון את השאלות.'; });
 }

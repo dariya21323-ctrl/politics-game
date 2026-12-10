@@ -71,6 +71,20 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rank-icon{width:96px;height:96px;margin:0 auto 6px;color:var(--gold);filter:drop-shadow(0 0 14px #d9a84e66)}
 .rank-icon svg{width:100%;height:100%}
 .rank-icon.prole{color:#b9b2a3;filter:none}
+.intro-screen{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px}
+.intro-title{margin:0;font:900 clamp(64px,12vw,132px)/1 "Frank Ruhl Libre",serif;color:var(--gold);text-shadow:0 4px 30px #000}
+.intro-sub{margin:0 0 18px;max-width:30ch;font-size:clamp(17px,2vw,20px);text-shadow:0 2px 10px #000}
+.start{font-size:20px;min-height:56px;padding:0 34px;box-shadow:0 0 0 6px #d9a84e33,0 10px 30px #000a}
+body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
+.top,.meter{transition:opacity .8s .6s}
+.qcard{transition:opacity .35s,transform .35s}
+.qcard.out{opacity:0;transform:translateY(-24px)}
+.sink-year{display:none;margin:0 0 8px;text-align:center;font:700 22px/1.2 "Frank Ruhl Libre",serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.dock.sinking .sink-year{display:block}
+.dock.sinking .timer,.dock.sinking .phase,.dock.sinking .suggest,.dock.sinking #send{display:none}
+.dock.sinking input{opacity:1;text-align:center;border-color:var(--gold);color:var(--gold);font-weight:700}
+.dock.sinking .dock-in{animation:sink 1.9s cubic-bezier(.3,.6,.3,1) both}
+@keyframes sink{0%{transform:translateY(0)}35%{transform:translateY(28px)}70%{transform:translateY(6px)}100%{transform:translateY(14px)}}
 .slide-in{animation:slideUp .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes slideUp{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
 .rank-label{margin:0;color:var(--dim);font-size:14px}
@@ -108,4 +122,18 @@ summary .tag{color:var(--gold);font-weight:700}
   .stats{grid-template-columns:minmax(0,1fr)}
   .rank{font-size:40px}
 }
-@media(prefers-reduced-motion:reduce){.strata,.pin{transition:none}.slide-in{animation:none}.fire *,.glow{animation:none}}
+@media(prefers-reduced-motion:reduce){.strata,.pin{transition:none}.intro-screen{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px}
+.intro-title{margin:0;font:900 clamp(64px,12vw,132px)/1 "Frank Ruhl Libre",serif;color:var(--gold);text-shadow:0 4px 30px #000}
+.intro-sub{margin:0 0 18px;max-width:30ch;font-size:clamp(17px,2vw,20px);text-shadow:0 2px 10px #000}
+.start{font-size:20px;min-height:56px;padding:0 34px;box-shadow:0 0 0 6px #d9a84e33,0 10px 30px #000a}
+body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
+.top,.meter{transition:opacity .8s .6s}
+.qcard{transition:opacity .35s,transform .35s}
+.qcard.out{opacity:0;transform:translateY(-24px)}
+.sink-year{display:none;margin:0 0 8px;text-align:center;font:700 22px/1.2 "Frank Ruhl Libre",serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.dock.sinking .sink-year{display:block}
+.dock.sinking .timer,.dock.sinking .phase,.dock.sinking .suggest,.dock.sinking #send{display:none}
+.dock.sinking input{opacity:1;text-align:center;border-color:var(--gold);color:var(--gold);font-weight:700}
+.dock.sinking .dock-in{animation:sink 1.9s cubic-bezier(.3,.6,.3,1) both}
+@keyframes sink{0%{transform:translateY(0)}35%{transform:translateY(28px)}70%{transform:translateY(6px)}100%{transform:translateY(14px)}}
+.slide-in{animation:none}.fire *,.glow{animation:none}}
