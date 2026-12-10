@@ -1,6 +1,6 @@
 {
 // ---------- הגדרות המשחק (מתוך docs/GAME_DESIGN.md) ----------
-const READ_MS = 3000, ANSWER_MS = 30000, WRONG_MS = 500, MAX_NO_BONUS = 7;
+const READ_MS = 3000, ANSWER_MS = 30000, HURRY_MS = 5000, WRONG_MS = 500, MAX_NO_BONUS = 7;
 const ERAS = [
   { n: 'מצב הטבע', y: -12000, c: '#16261a' },
   { n: 'שבט', y: -9000, c: '#4a2614' },
@@ -148,6 +148,7 @@ function runTimer() {
     if (phase === 'answer') {
       $('bar').style.transform = `scaleX(${Math.max(0, left / ANSWER_MS)})`;
       $('phase').textContent = `נשארו ${Math.max(0, Math.ceil(left / 1000))} שניות`;
+      document.body.classList.toggle('hurry', left <= HURRY_MS);   // 5 השניות האחרונות: המסך מהבהב באדום
     }
     if (left > 0) return;
     if (phase === 'read') {
@@ -180,7 +181,7 @@ function submit() {
 }
 
 function finish(ans) {
-  clearInterval(tick); phase = 'reveal'; setInput(false); clearSuggest();
+  clearInterval(tick); phase = 'reveal'; setInput(false); clearSuggest(); document.body.classList.remove('hurry');
   const tierKey = ans ? ans.tier : 'prole', T = TIERS[tierKey], Q = q();
   log.push({ Q, tierKey, slot: slotIdx, backup: isBackup });
   const from = progress, to = Math.min(MAX_NO_BONUS, progress + T.f);

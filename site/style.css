@@ -151,3 +151,10 @@ body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
 .dock.sinking .dock-in{animation:sink 1.9s cubic-bezier(.3,.6,.3,1) both}
 @keyframes sink{0%{transform:translateY(0)}22%{transform:translateY(calc(var(--dy) + 26px))}55%{transform:translateY(calc(var(--dy) - 6px))}100%{transform:translateY(var(--dy))}}
 .slide-in{animation:none}.fire *,.glow{animation:none}}
+
+/* 5 השניות האחרונות: הבהוב אדום סביב המסך, והפס של הזמן אדום */
+#alarm{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;box-shadow:inset 0 0 0 4px #e0574f,inset 0 0 140px 30px #e0574fcc;background:#e0574f14;transition:opacity .2s}
+body.hurry #alarm{animation:alarm 1s ease-in-out infinite}
+body.hurry #bar{background:#e0574f}
+@keyframes alarm{0%,100%{opacity:0}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){body.hurry #alarm{animation:none;opacity:.6}}
