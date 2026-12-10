@@ -13,7 +13,7 @@
 <body>
 <header class="top game-w">
   <h1>הגמון</h1>
-  <p class="meta"><span id="step">טוען…</span> · <span>אב טיפוס</span></p>
+  <p class="meta"><span id="step">טוען…</span> · <span>אב טיפוס, שאלות לדוגמה</span></p>
 </header>
 
 <div class="bg" aria-hidden="true"><div class="strata" id="strata"></div></div>
@@ -25,17 +25,21 @@
 <main class="game">
 
   <section class="play">
-    <div class="card" id="qCard">
+    <div class="card qcard" id="qCard">
       <p class="qtype" id="qType"></p>
       <h2 class="qtext" id="qText"></h2>
-      <div class="timer"><div class="bar" id="bar"></div></div>
-      <p class="phase" id="phase"></p>
+    </div>
 
-      <button type="button" class="suggest" id="suggest" hidden></button>
-      <form id="form" autocomplete="off">
-        <input id="answer" type="text" inputmode="text" enterkeyhint="send" aria-label="התשובה שלך" placeholder="התשובה שלך…" disabled>
-        <button type="submit" id="send" disabled>שליחה</button>
-      </form>
+    <div class="dock" id="dock" hidden>
+      <div class="card dock-in">
+        <div class="timer"><div class="bar" id="bar"></div></div>
+        <p class="phase" id="phase"></p>
+        <button type="button" class="suggest" id="suggest" hidden></button>
+        <form id="form" autocomplete="off">
+          <input id="answer" type="text" inputmode="text" enterkeyhint="send" aria-label="התשובה שלך" placeholder="התשובה שלך…" disabled>
+          <button type="submit" id="send" disabled>שליחה</button>
+        </form>
+      </div>
     </div>
 
     <div class="card result" id="result" hidden>
@@ -60,7 +64,6 @@
     </div>
   </section>
 </main>
-<p class="foot game-w">שאלות לדוגמה מתוך מצגת פרק 1. הן עדיין לא אושרו לבנק.</p>
 <script src="scenes.js"></script>
 <script src="game.js"></script>
 </body>

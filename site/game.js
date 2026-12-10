@@ -97,23 +97,29 @@ function showYear(p) { $('year').textContent = fmtYear(yearAt(p)); $('eraName').
 
 function startQuestion() {
   const Q = q();
-  $('result').hidden = true; $('qCard').hidden = false;
+  $('result').hidden = true; $('qCard').hidden = false; $('dock').hidden = true;
   $('step').textContent = `שאלה ${slotIdx + 1} מתוך ${slots.length}${isBackup ? ' · שאלת גיבוי' : ''}`;
   $('qType').textContent = Q.type === 'מי טען' ? 'מי טען?' : 'מה המושג?';
   $('qText').textContent = Q.text;
   clearSuggest(); $('answer').value = ''; setInput(false);
-  phase = 'read'; deadline = Date.now() + READ_MS; $('bar').classList.add('read');
+  phase = 'read'; deadline = Date.now() + READ_MS;   // 3 שניות קריאה: בלי טיימר ובלי תיבת תשובה
   runTimer();
 }
 function setInput(on) { $('answer').classList.remove('wrong'); $('answer').readOnly = false; $('answer').disabled = !on; $('send').disabled = !on; if (on) $('answer').focus(); }
 function runTimer() {
   clearInterval(tick);
   tick = setInterval(() => {
-    const left = deadline - Date.now(), total = phase === 'read' ? READ_MS : ANSWER_MS;
-    $('bar').style.transform = `scaleX(${Math.max(0, left / total)})`;
-    $('phase').textContent = phase === 'read' ? `קוראים את השאלה… ${Math.ceil(left / 1000)}` : `נשארו ${Math.max(0, Math.ceil(left / 1000))} שניות`;
+    const left = deadline - Date.now();
+    if (phase === 'answer') {
+      $('bar').style.transform = `scaleX(${Math.max(0, left / ANSWER_MS)})`;
+      $('phase').textContent = `נשארו ${Math.max(0, Math.ceil(left / 1000))} שניות`;
+    }
     if (left > 0) return;
-    if (phase === 'read') { phase = 'answer'; deadline = Date.now() + ANSWER_MS; $('bar').classList.remove('read'); setInput(true); }
+    if (phase === 'read') {
+      phase = 'answer'; deadline = Date.now() + ANSWER_MS;
+      $('bar').style.transform = 'scaleX(1)'; $('phase').textContent = `נשארו ${ANSWER_MS / 1000} שניות`;
+      $('dock').hidden = false; setInput(true);
+    }
     else { clearInterval(tick); finish(null); }
   }, 100);
 }
@@ -156,7 +162,7 @@ function countYears(from, to, done) {
   })(t0);
 }
 function showResult(T, from, to) {
-  $('qCard').hidden = true; $('result').hidden = false;
+  $('qCard').hidden = true; $('dock').hidden = true; $('result').hidden = false;
   $('rank').textContent = T.n;
   $('pts').textContent = `+${T.p} נקודות`;
   $('moved').textContent = T.f > 0 ? `התקדמת מ־${fmtYear(yearAt(from))} ל־${fmtYear(yearAt(to))}` : 'נשארת במקום';

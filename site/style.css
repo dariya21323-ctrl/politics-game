@@ -40,6 +40,13 @@ body{padding-inline-start:var(--mw)}
 .year{font-size:19px;font-weight:700;color:var(--gold);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;background:#0b101ae6;padding:2px 6px;border-radius:6px}
 .era-name{color:var(--ink);font-size:13px;padding:0 6px}
 .game>.card{max-width:680px;margin-inline:auto}
+.play{min-height:calc(100dvh - 90px);display:grid;align-content:center;padding-block:12px 24px}
+.play>.card{width:100%;max-width:680px;margin-inline:auto}
+.qcard{text-align:center;padding-block:clamp(28px,5vw,48px)}
+.qcard .qtext{margin:0}
+.dock{position:fixed;z-index:3;bottom:0;inset-inline-start:var(--mw);inset-inline-end:0;padding:0 20px max(16px,env(safe-area-inset-bottom))}
+.dock-in{max-width:680px;margin-inline:auto;padding:16px 20px 18px}
+.dock-in::before{inset:5px}
 .card{position:relative;background:#0b101a59;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:18px;padding:clamp(22px,3.4vw,34px);text-shadow:0 1px 3px #000c}
 .card::before{content:"";position:absolute;inset:7px;border:1px solid #d9a84e8c;border-radius:12px;pointer-events:none}
 .qtype{margin:0 0 6px;color:var(--gold);font-size:14px;font-weight:700}
@@ -47,7 +54,7 @@ body{padding-inline-start:var(--mw)}
 .timer{height:8px;background:#0a0f18;border-radius:8px;overflow:hidden}
 .bar{height:100%;width:100%;background:var(--gold);transform-origin:right;transition:background .3s}
 .bar.read{background:var(--dim)}
-.phase{margin:8px 0 14px;color:var(--dim);font-size:15px;min-height:1.5em}
+.phase{margin:6px 0 10px;color:var(--dim);font-size:15px;min-height:1.5em}
 form{display:flex;gap:10px}
 input{flex:1;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#0f1726;color:var(--ink);outline:none}
 input:focus{border-color:var(--gold)}
@@ -60,13 +67,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #send:disabled{opacity:.4;cursor:default}
 .suggest{display:block;width:100%;text-align:start;margin-bottom:10px;background:#2a1f22;color:var(--ink);border:2px solid var(--red);font-weight:600}
 .suggest b{color:var(--gold)}
-.result{text-align:center;margin-top:16px}
+.result{text-align:center}
 .rank-label{margin:0;color:var(--dim);font-size:14px}
 .rank{margin:2px 0 6px;font-size:48px;line-height:1.05;color:var(--gold);font-weight:900}
 .pts{margin:0;font-size:20px;font-weight:700}
 .moved{margin:4px 0 18px;color:var(--dim)}
 .next{background:var(--gold);color:#1a1408;min-width:200px}
-.final{margin-top:16px}
+.final{margin-top:0}
 .final h2{margin:0 0 14px;font-size:32px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .stats div{background:#0f1726;border-radius:12px;padding:12px;display:flex;flex-direction:column;color:var(--dim);font-size:14px}
@@ -84,6 +91,8 @@ summary .tag{color:var(--gold);font-weight:700}
 @media(max-width:700px){
   :root{--mw:92px}
   .game,.game-w{padding-inline:8px 12px}
+  .dock{padding-inline:8px 12px}
+  .dock-in{padding:12px 14px 14px}
   .rail{inset-inline-start:16px}
   .tick span{display:none}
   .pin{inset-inline-start:4px;padding-inline-start:20px}
