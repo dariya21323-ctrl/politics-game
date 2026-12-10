@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הגמון: אפשרויות למסך הפתיחה</title>
+<meta name="claude:search" content="השוואה בין שלוש טיוטות למסך הפתיחה של משחק טריוויה פוליטי בעברית: פנורמה אחת רציפה של עיר שמשתנה לאורך ההיסטוריה, קולאז' של פיסות נייר קרוע, ופירמידת עוצמה עם כתר בקודקוד. כל טיוטה מוצגת במסך מלא עם שם המשחק וכפתור התחלה.">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: השוואה פשוטה בין שלוש טיוטות, בלי הסחות
+IDEA: שלושה מסכי פתיחה מלאים, אחד אחרי השני
+PICTURE: כל טיוטה ממלאת מסך שלם, עם שם המשחק והכפתור כמו במשחק עצמו
+COLOUR and TYPE: אותם צבעי "לילה" של המשחק
+LAYOUT: מקטע מלא לכל טיוטה, תווית בפינה
+*/
+:root{color-scheme:dark;--gold:#D9A84E;--ink:#ECE7DC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#04060b;color:var(--ink);font:17px/1.5 "Assistant",system-ui,sans-serif}
+.opt{position:relative;height:100vh;min-height:560px;overflow:hidden;border-bottom:2px solid #d9a84e55}
+.opt svg{position:absolute;inset:0;width:100%;height:100%}
+.over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px}
+.over h2{margin:0;font:900 clamp(64px,12vw,132px)/1 "Frank Ruhl Libre",serif;color:var(--gold);text-shadow:0 4px 30px #000}
+.over p{margin:0 0 18px;max-width:30ch;text-shadow:0 2px 10px #000}
+.over span.btn{display:inline-block;background:var(--gold);color:#1a1408;font-weight:700;font-size:20px;border-radius:12px;padding:14px 34px;box-shadow:0 0 0 6px #d9a84e33,0 10px 30px #000a}
+.tag{position:absolute;top:16px;inset-inline-start:16px;background:#0b101ae6;border:1px solid #d9a84e88;border-radius:10px;padding:8px 14px;font-weight:700;z-index:2}
+.tag small{display:block;font-weight:400;color:#c9c3b6;font-size:14px}
+</style>
+</head>
+<body>
+<div id="list"></div>
+<script src="intro-options.js"></script>
+<script>
+{
+  const opts = [
+    ['a', 'אפשרות א: פנורמה אחת', 'כפר ← טירה ← פרלמנט ← בטון ← ניאון, עם המון בחזית'],
+    ['c', 'אפשרות ג: נייר קרוע', 'פתק הצבעה, חותמת שעווה, כרזה, עיתון, מפה ותמונת המון'],
+    ['d', 'אפשרות ד: פירמידת העוצמה', 'המון בבסיס, פועלים, בורגנים, פרלמנט, וכתר בקודקוד']
+  ];
+  document.getElementById('list').innerHTML = opts.map(([k, t, d]) => `<section class="opt">${INTRO_OPTIONS[k]()}
+    <div class="tag">${t}<small>${d}</small></div>
+    <div class="over"><h2>הגמון</h2><p>משחק יומי על עוצמה ושלטון. שבע שאלות, ממצב הטבע ועד היום.</p><span class="btn">להתחיל לשחק</span></div></section>`).join('');
+}
+</script>
+</body>
+</html>

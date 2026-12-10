@@ -90,7 +90,8 @@ body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
 .dock.sinking input{opacity:1;text-align:center;border-color:var(--gold);color:var(--gold);font-weight:700}
 .dock.sinking .dock-in{animation:sink 1.9s cubic-bezier(.3,.6,.3,1) both}
 @keyframes sink{0%{transform:translateY(0)}22%{transform:translateY(calc(var(--dy) + 26px))}55%{transform:translateY(calc(var(--dy) - 6px))}100%{transform:translateY(var(--dy))}}
-.marks{position:absolute;inset-inline-start:var(--mw);inset-inline-end:0}
+.marks{position:absolute;inset-inline-start:var(--mw);inset-inline-end:0;opacity:0;transition:opacity .5s}
+body.diving .marks{opacity:1}
 .mark{position:absolute;inset-inline:0;border-top:2px dashed #ece7dc2e;transition:border-color .4s}
 .mark span{position:absolute;inset-inline-end:18px;top:-24px;font-size:13px;color:#ece7dc80;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 .mark.major{border-top-color:#d9a84e66}
