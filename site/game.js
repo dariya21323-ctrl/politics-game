@@ -84,6 +84,7 @@ function check(q, typed) {
 
 // ---------- שנים ----------
 function yearAt(p) {
+  if (!(p > 0)) p = 0;   // הגנה מערך לא תקין
   if (p >= ERAS.length - 1) return ERAS[ERAS.length - 1].y;
   const i = Math.floor(p), f = p - i;
   return Math.round(ERAS[i].y + f * (ERAS[i + 1].y - ERAS[i].y));
