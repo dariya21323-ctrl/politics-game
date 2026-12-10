@@ -1,5 +1,5 @@
 // סצנות התקופות: כל סצנה היא ציור SVG שממלא את הרקע של התקופה.
-// בינתיים יש רק את מצב הטבע. לשאר התקופות נשאר צבע בלבד.
+// יש סצנות למצב הטבע (0) ולשבט (1). לשאר התקופות נשאר צבע בלבד.
 window.SCENES = {};
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
@@ -108,6 +108,97 @@ window.SCENES = {};
   ${tuft(FX - 250, 880, 2.2, 1)}${tuft(FX + 260, 885, 2.3, -1)}${tuft(FX - 40, 900, 1.8, 1)}${tuft(FX + 600, 870, 2.4, -1)}${tuft(FX - 620, 872, 2.4, 1)}
 </svg>`;
   };
+
+  // ---------- שבט (9,000 לפנה״ס): שחר בעמק, מחנה של אוהלי עור, מעגל סביב מדורה ומנהיג עם מטה ----------
+  // דמות עומדת, מוארת מצד המדורה. pose: 0 רגילה, 1 מנהיג עם מטה מורם, 2 מחזיקה חנית
+  function stander(x, base, s, flip, pose = 0) {
+    const extra = pose === 1
+      ? `<path d="M10 -112l30 -40 5 4 -28 40z"/><rect x="38" y="-230" width="5" height="234" fill="#2a1a10"/><circle cx="40" cy="-232" r="7" fill="#3a2414"/><path d="M36 -224q-10 14 -4 30M44 -224q10 14 4 30" stroke="#6b4a2a" stroke-width="3" fill="none"/>`
+      : pose === 2 ? `<rect x="22" y="-200" width="3.5" height="204" fill="#1e140c"/><path d="M23.7 -214l-6 16h12z" fill="#4a4a4a"/><path d="M8 -100l14 -2 1 6 -14 3z"/>` : `<path d="M8 -100c8 14 10 30 8 46l-6 0c0-14-2-28-8-40z"/>`;
+    return `<g transform="translate(${x} ${base}) scale(${s * flip} ${s})" fill="url(#rim)">
+      <circle cx="0" cy="-150" r="15"/>
+      <path d="M-16 -132c-8 30-12 70-10 132h14l4-60 6 60h14c2-60-2-100-10-132z"/>
+      <path d="M-22 -128c-14 40-16 80-12 110l12-2c-2-30 0-66 10-100z" opacity=".85"/>
+      ${extra}
+    </g>`;
+  }
+  // אוהל עור: חרוט של מוטות, עם תפרים ופתח שמואר מבפנים
+  function hut(x, base, w, h, lit) {
+    let poles = '';
+    for (const dx of [-0.18, -0.06, 0.06, 0.16]) poles += `<path d="M${x + dx * w * 0.6} ${base - h + 6}l${dx * w * 0.9} ${-h * 0.18}" stroke="#2a1c12" stroke-width="5" stroke-linecap="round"/>`;
+    let seams = '';
+    for (let k = 1; k < 4; k++) seams += `<path d="M${x - w / 2 * (k / 4)} ${base - h + h * (k / 4)}L${x + w / 2 * (k / 4)} ${base - h + h * (k / 4)}" stroke="#2c2016" stroke-width="2" opacity=".6"/>`;
+    return `${poles}<path d="M${x} ${base - h}L${x + w / 2} ${base}H${x - w / 2}z" fill="url(#hide)"/>${seams}
+      <path d="M${x - w * 0.09} ${base}L${x} ${base - h * 0.36}L${x + w * 0.09} ${base}z" fill="${lit ? '#ffb257' : '#120c08'}" opacity="${lit ? 0.85 : 1}"/>
+      ${lit ? `<ellipse cx="${x}" cy="${base + 4}" rx="${w * 0.22}" ry="8" fill="#ff9a3c" opacity=".25"/>` : ''}`;
+  }
+  // הרים רחוקים: קו רכס חלק עם גבהים אקראיים
+  function ridge(base, amp, fill, n = 9) {
+    let d = `M-20 ${base}`;
+    for (let i = 0; i <= n; i++) { const x = -20 + i * 1640 / n, y = base - amp * (0.4 + rnd() * 0.6); d += `Q${x - 1640 / n / 2} ${y - amp * 0.3} ${x} ${y}`; }
+    return `<path d="${d}V1000H-20z" fill="${fill}"/>`;
+  }
+
+  SCENES[1] = () => {
+    seed = 31;
+    let stars = '';
+    for (let i = 0; i < 40; i++) stars += `<circle cx="${rnd() * 1600}" cy="${40 + rnd() * 220}" r="${0.5 + rnd() * 1.1}" fill="#fff" opacity="${0.12 + rnd() * 0.4}"/>`;
+    const FX = 800, FY = 770;
+    // מעגל האנשים: מאחורי האש עומדים, מלפנים יושבים
+    let back = '';
+    for (const [dx, s, f, pose] of [[-260, 0.62, 1, 0], [-170, 0.66, 1, 2], [-80, 0.6, 1, 0], [90, 0.63, -1, 0], [190, 0.66, -1, 2]]) back += stander(FX + dx, FY - 30, s, f, pose);
+    let rocks = '';
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; rocks += `<ellipse cx="${FX + Math.cos(a) * 62}" cy="${FY + Math.sin(a) * 14}" rx="14" ry="8" fill="#2a2018"/>`; }
+    let grass = '';
+    for (let i = 0; i < 16; i++) grass += tuft(rnd() * 1600, 640 + rnd() * 60, 0.5 + rnd() * 0.4, rnd() < 0.5 ? 1 : -1);
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#020403"/><stop offset=".12" stop-color="#0a0f22"/><stop offset=".38" stop-color="#1d2148"/><stop offset=".52" stop-color="#4a3358"/><stop offset=".62" stop-color="#b0604a"/><stop offset=".68" stop-color="#e09a5c"/>
+    </linearGradient>
+    <radialGradient id="tsun" cx="1120" cy="640" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tglow" cx="${FX}" cy="${FY}" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff9a3c" stop-opacity=".55"/><stop offset=".35" stop-color="#d4541c" stop-opacity=".18"/><stop offset="1" stop-color="#d4541c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hide" x1="0" x2="1"><stop offset=".2" stop-color="#3a2a1c"/><stop offset=".55" stop-color="#6b4a2c"/><stop offset="1" stop-color="#8a5a30"/></linearGradient>
+    <linearGradient id="smoke" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8a7a6a" stop-opacity=".35"/><stop offset="1" stop-color="#8a7a6a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#tsky)"/>
+  ${stars}
+  <path d="M380 150a26 26 0 1 0 22 40a20 20 0 1 1 -22 -40z" fill="#e8e2cf" opacity=".55"/>
+  <rect width="1600" height="1000" fill="url(#tsun)"/>
+  ${ridge(600, 120, '#3a3050', 7)}
+  ${ridge(630, 90, '#2a2236', 10)}
+  ${ridge(660, 60, '#1c1722', 13)}
+  <path d="M-20 660Q400 640 800 652T1620 650V1000H-20z" fill="#18130f"/>
+  ${grass}
+  <rect width="1600" height="1000" fill="url(#tglow)" class="glow"/>
+  ${hut(250, 720, 220, 230, true)}${hut(430, 700, 170, 180, false)}
+  ${hut(1340, 722, 230, 240, true)}${hut(1170, 700, 160, 170, false)}
+  <!-- עמוד מגולף: סמל של השבט -->
+  <rect x="1010" y="560" width="26" height="170" fill="#3a2616"/>
+  <path d="M1006 560h34l-6-18h-22z" fill="#4a3220"/>
+  <path d="M1014 590h18M1014 620l9 10 9-10M1014 660h18M1018 690a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" stroke="#c9944c" stroke-width="3" fill="none" opacity=".7"/>
+  <!-- מתקן ייבוש עם עורות -->
+  <path d="M560 700v-90M660 700v-90M552 616h116" stroke="#2a1c12" stroke-width="6" stroke-linecap="round"/>
+  <path d="M572 618h36v48h-36z M620 618h34v40h-34z" fill="#5a3a22" opacity=".9"/>
+  <ellipse cx="${FX}" cy="${FY + 6}" rx="300" ry="46" fill="#ff8a3a" opacity=".1"/>
+  ${back}
+  <path class="smoke" d="M${FX - 10} ${FY - 60}q-30 -80 10 -160t-10 -200h40q-30 100 10 200t-10 160z" fill="url(#smoke)"/>
+  ${rocks}
+  <g class="fire" transform="translate(${FX} ${FY}) scale(1.35)">
+    <path d="M-46 4l88-18M-40-14l84 16M-30 6l60-26" stroke="#2a1a10" stroke-width="10" stroke-linecap="round"/>
+    <path class="f1" d="M0 0C-34-4-30-40-12-62C-14-40 0-36 2-56C10-38 28-30 22-12C18 0 10 2 0 0z" fill="url(#flame)"/>
+    <path class="f2" d="M-4 0C-22-6-18-28-6-40C-4-26 6-24 8-34C16-20 18-8 10-2z" fill="#ffe3a0"/>
+    <circle class="e1" cx="6" cy="-70" r="2" fill="#ffb15c"/><circle class="e2" cx="-10" cy="-60" r="1.6" fill="#ffb15c"/><circle class="e3" cx="14" cy="-54" r="1.4" fill="#ffd27a"/>
+  </g>
+  ${stander(FX + 300, FY + 40, 0.86, -1, 1)}
+  ${sitter(FX - 190, FY + 46, 0.95, 1)}${sitter(FX - 330, FY + 60, 1.05, 1)}${sitter(FX + 170, FY + 50, 0.95, -1)}
+  <path d="M-20 900Q500 870 800 888T1620 880V1000H-20z" fill="#0a0806"/>
+  ${tuft(160, 905, 2.2, 1)}${tuft(420, 915, 1.8, -1)}${tuft(1180, 912, 2, 1)}${tuft(1450, 900, 2.4, -1)}${tuft(780, 925, 1.6, 1)}
+  <ellipse cx="300" cy="930" rx="70" ry="26" fill="#14100c"/><ellipse cx="1320" cy="935" rx="90" ry="30" fill="#14100c"/>
+</svg>`;
+  };
 }
 
 // ---------- מסך הפתיחה: קולאז' של שלטונות וקהילות ----------
@@ -125,7 +216,7 @@ window.INTRO = () => {
   return `<div class="intro-art">
     <svg class="intro-stars" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${stars}</svg>
     <div class="intro-frame">
-      <img src="img/intro-night.jpg" srcset="img/intro-night-small.jpg 1000w, img/intro-night.jpg 2000w" sizes="100vw" alt="" decoding="async">
+      <img src="img/intro-night.jpg" alt="" decoding="async">
       ${glows}
     </div>
     <div class="intro-shade"></div>
