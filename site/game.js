@@ -1,6 +1,6 @@
 {
 // ---------- הגדרות המשחק (מתוך docs/GAME_DESIGN.md) ----------
-const READ_MS = 3000, ANSWER_MS = 30000, WRONG_MS = 700, MAX_NO_BONUS = 7;
+const READ_MS = 3000, ANSWER_MS = 30000, WRONG_MS = 500, MAX_NO_BONUS = 7;
 const ERAS = [
   { n: 'מצב הטבע', y: -12000, c: '#16261a' },
   { n: 'שבט', y: -9000, c: '#4a2614' },
@@ -79,7 +79,9 @@ function drawStrata() {
   const H = innerHeight;
   $('strata').innerHTML = ERAS.map((e, i) => {
     const nxt = (ERAS[i + 1] || e).c;
-    return `<div class="layer" style="height:${H}px;background:linear-gradient(${e.c},${nxt})"><b>${e.n}</b></div>`;
+    const scene = window.SCENES && SCENES[i];
+    return scene ? `<div class="layer" style="height:${H}px;background:${e.c}">${scene()}</div>`
+      : `<div class="layer" style="height:${H}px;background:linear-gradient(${e.c},${nxt})"><b>${e.n}</b></div>`;
   }).join('');
   $('rail').innerHTML = ERAS.map((e, i) => `<div class="tick" style="top:${railPct(i) - 5}%"><span>${e.n}</span></div>`).join('');
   setPos(progress, false);

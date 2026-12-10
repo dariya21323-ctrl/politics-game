@@ -21,6 +21,14 @@ body{padding-inline-start:var(--mw)}
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden}
 .strata{position:absolute;inset:0 0 auto 0;transition:transform 1.8s cubic-bezier(.2,.7,.2,1);will-change:transform}
 .layer{position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.fire .f1{transform-origin:0 0;animation:flick 1.3s ease-in-out infinite alternate}
+.fire .f2{transform-origin:0 0;animation:flick .9s ease-in-out infinite alternate-reverse}
+.glow{animation:breathe 2.6s ease-in-out infinite alternate}
+.fire circle{animation:rise 2.4s linear infinite}.fire .e2{animation-delay:.8s}.fire .e3{animation-delay:1.6s}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.92,1.12)}}
+@keyframes breathe{from{opacity:.8}to{opacity:1}}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-90px);opacity:0}}
 .layer b{position:absolute;inset-inline-end:4vw;bottom:8vh;font:900 clamp(48px,11vw,140px)/1 "Frank Ruhl Libre",serif;color:#fff;opacity:.06;white-space:nowrap}
 .meter{position:fixed;z-index:2;inset-block:0;inset-inline-start:0;width:var(--mw);background:linear-gradient(to left,#0b101acc,#0b101a00)}
 .rail{position:absolute;inset-block:5vh;inset-inline-start:26px;width:2px;background:#ffffff26}
@@ -32,7 +40,8 @@ body{padding-inline-start:var(--mw)}
 .year{font-size:19px;font-weight:700;color:var(--gold);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;background:#0b101ae6;padding:2px 6px;border-radius:6px}
 .era-name{color:var(--ink);font-size:13px;padding:0 6px}
 .game>.card{max-width:680px;margin-inline:auto}
-.card{background:#182233e6;backdrop-filter:blur(6px);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.card{position:relative;background:#0b101a59;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:18px;padding:clamp(22px,3.4vw,34px);text-shadow:0 1px 3px #000c}
+.card::before{content:"";position:absolute;inset:7px;border:1px solid #d9a84e8c;border-radius:12px;pointer-events:none}
 .qtype{margin:0 0 6px;color:var(--gold);font-size:14px;font-weight:700}
 .qtext{margin:0 0 18px;font-size:clamp(24px,3.4vw,34px);line-height:1.2;text-wrap:balance;font-weight:700}
 .timer{height:8px;background:#0a0f18;border-radius:8px;overflow:hidden}
@@ -85,4 +94,4 @@ summary .tag{color:var(--gold);font-weight:700}
   .stats{grid-template-columns:minmax(0,1fr)}
   .rank{font-size:40px}
 }
-@media(prefers-reduced-motion:reduce){.strata,.pin{transition:none}}
+@media(prefers-reduced-motion:reduce){.strata,.pin{transition:none}.fire *,.glow{animation:none}}
