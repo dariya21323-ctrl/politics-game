@@ -11,17 +11,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
+<header class="top game-w">
   <h1>הגמון</h1>
   <p class="meta"><span id="step">טוען…</span> · <span>אב טיפוס</span></p>
 </header>
 
+<div class="bg" aria-hidden="true"><div class="strata" id="strata"></div></div>
+<aside class="meter" aria-label="מד השנים">
+  <div class="rail" id="rail"></div>
+  <div class="pin" id="pin"><span class="year" id="year">12,000 לפנה״ס</span><span class="era-name" id="eraName">מצב הטבע</span></div>
+</aside>
+
 <main class="game">
-  <aside class="world" aria-label="מד השנים">
-    <div class="year" id="year">12,000 לפנה״ס</div>
-    <div class="era-name" id="eraName">מצב הטבע</div>
-    <div class="shaft"><div class="strata" id="strata"></div><div class="marker"></div></div>
-  </aside>
 
   <section class="play">
     <div class="card" id="qCard">
@@ -59,7 +60,7 @@
     </div>
   </section>
 </main>
-<p class="foot">שאלות לדוגמה מתוך מצגת פרק 1. הן עדיין לא אושרו לבנק.</p>
+<p class="foot game-w">שאלות לדוגמה מתוך מצגת פרק 1. הן עדיין לא אושרו לבנק.</p>
 <script src="game.js"></script>
 </body>
 </html>

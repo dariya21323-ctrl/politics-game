@@ -1,28 +1,38 @@
 /*
 VOICE: משחק לילה שקט ומתוח, כמו מדורה בחושך
-IDEA: פיר שיורד דרך שכבות הזמן, ומד שנים בצד
-PICTURE: עמוד השכבות עם סמן זהב קבוע, ומתחתיו הנוף זז
+IDEA: כל העמוד יורד דרך שכבות הזמן, ומד שנים אנכי לאורך הצד
+PICTURE: רקע מלא של שכבות תקופה שגולל למטה, ומסלול זהב עם סמן שנה
 COLOUR and TYPE: כחול־שחור, שמנת וזהב (בחירת דריה). Frank Ruhl Libre לכותרות, Assistant לטקסט
-LAYOUT: עמוד שכבות מימין וכרטיס שאלה; בטלפון השכבות למעלה בפס נמוך
+LAYOUT: מד אנכי קבוע מימין, כרטיס שאלה במרכז; בטלפון המד צר
 */
 :root{color-scheme:dark;--bg:#0E1420;--card:#182233;--ink:#ECE7DC;--dim:#9aa3b2;--gold:#D9A84E;--red:#E0574F;--line:#26324a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Assistant",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3,.year,.rank,.big{font-family:"Frank Ruhl Libre",Georgia,serif}
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px max(5vw,16px) 6px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:18px 6px}
 .top h1{margin:0;font-size:40px;line-height:1.05;color:var(--gold);font-weight:900}
 .meta{margin:0;color:var(--dim);font-size:14px}
-.game{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;padding:14px max(5vw,16px) 24px;max-width:1040px;margin:0 auto}
-.world{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
-.year{font-size:30px;font-weight:700;color:var(--gold);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.era-name{color:var(--dim);font-size:15px}
-.shaft{position:relative;flex:1;min-height:420px;overflow:hidden;border-radius:10px;margin-top:8px;background:#0a0f18}
-.strata{position:absolute;inset:0 0 auto 0;transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
-.layer{height:150px;display:flex;align-items:flex-start;padding:10px 12px;font-size:14px;color:#f3ead7;border-bottom:1px solid #0006;text-shadow:0 1px 2px #000a}
-.marker{position:absolute;inset-inline:0;top:50%;height:2px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
-.marker::after{content:"";position:absolute;inset-inline-start:-1px;top:-6px;border:7px solid transparent;border-inline-start-color:var(--gold)}
-.card{background:var(--card);border-radius:16px;padding:clamp(18px,3vw,30px)}
+body{padding-inline-start:var(--mw)}
+.game{position:relative;padding:14px 20px 24px}
+.game-w{max-width:680px;margin-inline:auto;padding-inline:20px}
+:root{--mw:150px}
+.top,.game,.foot{position:relative;z-index:1}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.strata{position:absolute;inset:0 0 auto 0;transition:transform 1.8s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.layer{position:relative;overflow:hidden}
+.layer b{position:absolute;inset-inline-end:4vw;bottom:8vh;font:900 clamp(48px,11vw,140px)/1 "Frank Ruhl Libre",serif;color:#fff;opacity:.06;white-space:nowrap}
+.meter{position:fixed;z-index:2;inset-block:0;inset-inline-start:0;width:var(--mw);background:linear-gradient(to left,#0b101acc,#0b101a00)}
+.rail{position:absolute;inset-block:5vh;inset-inline-start:26px;width:2px;background:#ffffff26}
+.tick{position:absolute;inset-inline-start:-5px;width:12px;height:2px;background:#ffffff55}
+.tick.near span{visibility:hidden}
+.tick span{position:absolute;inset-inline-start:18px;top:-9px;font-size:12px;color:#c9c3b6aa;white-space:nowrap}
+.pin{position:absolute;inset-inline-start:14px;transform:translateY(-50%);transition:top 1.8s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;padding-inline-start:24px;pointer-events:none}
+.pin::before{content:"";position:absolute;inset-inline-start:5px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+.year{font-size:19px;font-weight:700;color:var(--gold);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;background:#0b101ae6;padding:2px 6px;border-radius:6px}
+.era-name{color:var(--ink);font-size:13px;padding:0 6px}
+.game>.card{max-width:680px;margin-inline:auto}
+.card{background:#182233e6;backdrop-filter:blur(6px);border-radius:16px;padding:clamp(18px,3vw,30px)}
 .qtype{margin:0 0 6px;color:var(--gold);font-size:14px;font-weight:700}
 .qtext{margin:0 0 18px;font-size:clamp(24px,3.4vw,34px);line-height:1.2;text-wrap:balance;font-weight:700}
 .timer{height:8px;background:#0a0f18;border-radius:8px;overflow:hidden}
@@ -33,6 +43,7 @@ form{display:flex;gap:10px}
 input{flex:1;font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#0f1726;color:var(--ink);outline:none}
 input:focus{border-color:var(--gold)}
 input.bad{border-color:var(--red);box-shadow:0 0 0 3px #e0574f33}
+input.wrong{color:var(--red);border-color:var(--red);background:#2a1416}
 input:disabled{opacity:.5}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -62,12 +73,16 @@ summary .tag{color:var(--gold);font-weight:700}
 .src{color:var(--dim);font-size:13px;margin:6px 0 0}
 .foot{text-align:center;color:var(--dim);font-size:13px;padding:0 16px 24px}
 @media(max-width:700px){
-  .game{grid-template-columns:minmax(0,1fr);gap:14px}
-  .world{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-items:center}
-  .shaft{grid-row:1/3;grid-column:2;min-height:96px;height:96px;margin:0}
-  .year{font-size:22px}
-  .layer{height:150px}
+  :root{--mw:92px}
+  .game,.game-w{padding-inline:8px 12px}
+  .rail{inset-inline-start:16px}
+  .tick span{display:none}
+  .pin{inset-inline-start:4px;padding-inline-start:20px}
+  .pin::before{inset-inline-start:5px;width:12px;height:12px;margin-top:-6px}
+  .year{font-size:13px;white-space:normal;padding:2px 4px}
+  .era-name{font-size:11px;padding:0 4px}
+  .top h1{font-size:32px}
   .stats{grid-template-columns:minmax(0,1fr)}
   .rank{font-size:40px}
 }
-@media(prefers-reduced-motion:reduce){.strata{transition:none}}
+@media(prefers-reduced-motion:reduce){.strata,.pin{transition:none}}

@@ -1,6 +1,6 @@
 {
 // ---------- הגדרות המשחק (מתוך docs/GAME_DESIGN.md) ----------
-const READ_MS = 3000, ANSWER_MS = 30000, LAYER_H = 150, MAX_NO_BONUS = 7;
+const READ_MS = 3000, ANSWER_MS = 30000, WRONG_MS = 700, MAX_NO_BONUS = 7;
 const ERAS = [
   { n: 'מצב הטבע', y: -12000, c: '#16261a' },
   { n: 'שבט', y: -9000, c: '#4a2614' },
@@ -74,13 +74,22 @@ let slots = [], slotIdx = 0, isBackup = false, progress = 0, score = 0, log = []
 let phase = 'idle', deadline = 0, tick = null, pending = null, lastSent = '';
 const q = () => slots[slotIdx][isBackup ? 'backup' : 'main'];
 
+const railPct = p => 5 + 90 * Math.min(p, ERAS.length - 1) / (ERAS.length - 1);
 function drawStrata() {
-  $('strata').innerHTML = ERAS.map(e => `<div class="layer" style="background:${e.c}">${e.n}</div>`).join('');
+  const H = innerHeight;
+  $('strata').innerHTML = ERAS.map((e, i) => {
+    const nxt = (ERAS[i + 1] || e).c;
+    return `<div class="layer" style="height:${H}px;background:linear-gradient(${e.c},${nxt})"><b>${e.n}</b></div>`;
+  }).join('');
+  $('rail').innerHTML = ERAS.map((e, i) => `<div class="tick" style="top:${railPct(i) - 5}%"><span>${e.n}</span></div>`).join('');
   setPos(progress, false);
 }
 function setPos(p, animate) {
-  const s = $('strata'); s.style.transition = animate ? '' : 'none';
-  s.style.transform = `translateY(${$('strata').parentElement.clientHeight / 2 - p * LAYER_H}px)`;
+  const s = $('strata'), pin = $('pin');
+  s.style.transition = pin.style.transition = animate ? '' : 'none';
+  s.style.transform = `translateY(${-p * innerHeight}px)`;
+  pin.style.top = railPct(p) + '%';
+  [...$('rail').children].forEach((t, i) => t.classList.toggle('near', Math.abs(p - i) < 0.6)); // תווית שהסמן מכסה
 }
 function showYear(p) { $('year').textContent = fmtYear(yearAt(p)); $('eraName').textContent = eraAt(p); }
 
@@ -94,7 +103,7 @@ function startQuestion() {
   phase = 'read'; deadline = Date.now() + READ_MS; $('bar').classList.add('read');
   runTimer();
 }
-function setInput(on) { $('answer').disabled = !on; $('send').disabled = !on; if (on) $('answer').focus(); }
+function setInput(on) { $('answer').classList.remove('wrong'); $('answer').readOnly = false; $('answer').disabled = !on; $('send').disabled = !on; if (on) $('answer').focus(); }
 function runTimer() {
   clearInterval(tick);
   tick = setInterval(() => {
@@ -121,7 +130,10 @@ function submit() {
     $('suggest').append('התכוונת ל: ', Object.assign(document.createElement('b'), { textContent: r.ans.display }), '? (Enter שוב לאישור)');
     $('suggest').hidden = false; return;
   }
-  clearSuggest(); $('answer').value = '';   // תשובה שגויה: מתרוקן אחרי שליחה, ולא קורה שום דבר נוסף
+  // תשובה שגויה: המילה והתיבה באדום לרגע, ואז המילה נמחקת
+  clearSuggest();
+  const inp = $('answer'); inp.classList.add('wrong'); inp.readOnly = true;
+  setTimeout(() => { inp.classList.remove('wrong'); inp.readOnly = false; if (phase === 'answer') { inp.value = ''; inp.focus(); } }, WRONG_MS);
 }
 
 function finish(ans) {
@@ -193,7 +205,7 @@ $('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
 $('suggest').addEventListener('click', () => { if (pending && phase === 'answer') finish(pending); });
 $('answer').addEventListener('input', () => { if (pending && $('answer').value.trim() !== lastSent) clearSuggest(); });
 $('again').addEventListener('click', reset);
-addEventListener('resize', () => setPos(progress, false));
+addEventListener('resize', drawStrata);
 
 fetch('questions.sample.json').then(r => r.json()).then(d => { slots = d.slots; drawStrata(); showYear(0); startQuestion(); })
   .catch(() => { $('qText').textContent = 'לא הצלחתי לטעון את השאלות.'; });
