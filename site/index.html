@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הגמון: אב טיפוס</title>
+<meta name="claude:search" content="אב טיפוס של משחק טריוויה יומי בעברית על מבוא לפוליטיקה וממשל. מקלידים תשובה קצרה בזמן מוגבל, וככל שהתשובה מדויקת יותר העולם יורד עמוק יותר בשכבות הזמן, ממצב הטבע ועד העידן המודרני, עם מד שנים. נראה כמו משחק לילה כהה עם נגיעות זהב.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>הגמון</h1>
+  <p class="meta"><span id="step">טוען…</span> · <span>אב טיפוס</span></p>
+</header>
+
+<main class="game">
+  <aside class="world" aria-label="מד השנים">
+    <div class="year" id="year">12,000 לפנה״ס</div>
+    <div class="era-name" id="eraName">מצב הטבע</div>
+    <div class="shaft"><div class="strata" id="strata"></div><div class="marker"></div></div>
+  </aside>
+
+  <section class="play">
+    <div class="card" id="qCard">
+      <p class="qtype" id="qType"></p>
+      <h2 class="qtext" id="qText"></h2>
+      <div class="timer"><div class="bar" id="bar"></div></div>
+      <p class="phase" id="phase"></p>
+
+      <button type="button" class="suggest" id="suggest" hidden></button>
+      <form id="form" autocomplete="off">
+        <input id="answer" type="text" inputmode="text" enterkeyhint="send" aria-label="התשובה שלך" placeholder="התשובה שלך…" disabled>
+        <button type="submit" id="send" disabled>שליחה</button>
+      </form>
+    </div>
+
+    <div class="card result" id="result" hidden>
+      <p class="rank-label">הדרגה של התשובה</p>
+      <p class="rank" id="rank"></p>
+      <p class="pts" id="pts"></p>
+      <p class="moved" id="moved"></p>
+      <button type="button" class="next" id="next"></button>
+    </div>
+
+    <div class="card final" id="final" hidden>
+      <h2>סוף הסבב</h2>
+      <div class="stats">
+        <div><span class="big" id="fScore"></span><span>נקודות היום</span></div>
+        <div><span class="big" id="fYear"></span><span id="fEra"></span></div>
+        <div><span class="big" id="fBest"></span><span>שיא אישי</span></div>
+      </div>
+      <p class="soon">כאן תופיע ההתפלגות לעומת שחקנים אחרים (שלב 7).</p>
+      <h3>השאלות של היום</h3>
+      <div id="review"></div>
+      <button type="button" class="next" id="again">לשחק שוב (רק באב הטיפוס)</button>
+    </div>
+  </section>
+</main>
+<p class="foot">שאלות לדוגמה מתוך מצגת פרק 1. הן עדיין לא אושרו לבנק.</p>
+<script src="game.js"></script>
+</body>
+</html>
