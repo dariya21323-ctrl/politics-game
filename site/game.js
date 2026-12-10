@@ -108,6 +108,11 @@ function drawStrata() {
     return scene ? `<div class="layer" style="height:${H}px;background:${e.c}">${scene()}</div>`
       : `<div class="layer" style="height:${H}px;background:linear-gradient(${e.c},${nxt})"><b>${e.n}</b></div>`;
   }).join('');
+  // מעבר רך בין שתי סצנות מצוירות: רצועה כהה שמטשטשת את הגבול ביניהן
+  let seams = '';
+  for (let i = 0; i < ERAS.length - 1; i++) if (window.SCENES && SCENES[i] && SCENES[i + 1])
+    seams += `<div class="seam" style="top:${(window.INTRO ? H : 0) + (i + 1) * H - H * 0.22}px;height:${H * 0.44}px"></div>`;
+  $('strata').insertAdjacentHTML('beforeend', seams);
   // קווי שנים אופקיים ("זום"): קו כל רבע תקופה. הקו של המיקום הנוכחי נמצא תמיד באמצע המסך
   const top0 = (window.INTRO ? H : 0) + H / 2;
   let marks = '';

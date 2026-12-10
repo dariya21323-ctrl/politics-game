@@ -249,3 +249,16 @@ body.hurry #bar{background:#e0574f}
 @media(prefers-reduced-motion:reduce){.smoke{animation:none}}
 
 .intro-title{text-shadow:0 2px 4px #000,0 0 26px #000,0 0 50px #000c}.intro-sub{text-shadow:0 1px 3px #000,0 0 14px #000}
+
+.seam{position:absolute;left:0;right:0;pointer-events:none;background:linear-gradient(#02040300,#020403e6 38%,#020403 50%,#020403e6 62%,#02040300)}
+/* תווית ה"+ שנים": מימין לתיבה, צמודה לקצה שלה */
+.dock.sinking .sink-gain{right:auto;left:calc(100% + 12px)}
+@keyframes gainIn{from{opacity:0;transform:translateX(-14px) scale(.7)}to{opacity:1;transform:none}}
+@media(max-width:700px){.dock.sinking .sink-gain{left:auto;right:-10px;top:-14px;bottom:auto;translate:0 0;font-size:12px;padding:3px 8px}}
+/* סמל הדרגה כשהוא מופיע לבד: קצת יותר קטן */
+@keyframes iconSolo{
+  0%{opacity:0;transform:translateY(var(--iy,0)) scale(.4)}
+  22%{opacity:1;transform:translateY(var(--iy,0)) scale(1.75)}
+  32%{transform:translateY(var(--iy,0)) scale(1.6)}
+  64%{transform:translateY(var(--iy,0)) scale(1.6)}
+  100%{opacity:1;transform:none}}
