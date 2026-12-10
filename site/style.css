@@ -89,7 +89,15 @@ body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
 .dock.sinking .timer,.dock.sinking .phase,.dock.sinking .suggest,.dock.sinking #send{display:none}
 .dock.sinking input{opacity:1;text-align:center;border-color:var(--gold);color:var(--gold);font-weight:700}
 .dock.sinking .dock-in{animation:sink 1.9s cubic-bezier(.3,.6,.3,1) both}
-@keyframes sink{0%{transform:translateY(0)}35%{transform:translateY(28px)}70%{transform:translateY(6px)}100%{transform:translateY(14px)}}
+@keyframes sink{0%{transform:translateY(0)}22%{transform:translateY(calc(var(--dy) + 26px))}55%{transform:translateY(calc(var(--dy) - 6px))}100%{transform:translateY(var(--dy))}}
+.marks{position:absolute;inset-inline-start:var(--mw);inset-inline-end:0}
+.mark{position:absolute;inset-inline:0;border-top:2px dashed #ece7dc2e;transition:border-color .4s}
+.mark span{position:absolute;inset-inline-end:18px;top:-24px;font-size:13px;color:#ece7dc80;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.mark.major{border-top-color:#d9a84e66}
+.mark.major span{color:#d9a84ecc;font-weight:700}
+body.diving .mark{border-top-color:#ece7dc59}
+body.diving .mark.major{border-top-color:#d9a84ea6}
+.dock.sinking .dock-in{max-width:380px;padding:12px 16px}
 .slide-in{animation:slideUp .6s cubic-bezier(.2,.8,.2,1) both,floaty 6.5s ease-in-out .6s infinite}
 @keyframes slideUp{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
 .rank-label{margin:0;color:var(--dim);font-size:14px}
@@ -140,5 +148,5 @@ body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
 .dock.sinking .timer,.dock.sinking .phase,.dock.sinking .suggest,.dock.sinking #send{display:none}
 .dock.sinking input{opacity:1;text-align:center;border-color:var(--gold);color:var(--gold);font-weight:700}
 .dock.sinking .dock-in{animation:sink 1.9s cubic-bezier(.3,.6,.3,1) both}
-@keyframes sink{0%{transform:translateY(0)}35%{transform:translateY(28px)}70%{transform:translateY(6px)}100%{transform:translateY(14px)}}
+@keyframes sink{0%{transform:translateY(0)}22%{transform:translateY(calc(var(--dy) + 26px))}55%{transform:translateY(calc(var(--dy) - 6px))}100%{transform:translateY(var(--dy))}}
 .slide-in{animation:none}.fire *,.glow{animation:none}}

@@ -90,7 +90,7 @@ function yearAt(p) {
   return Math.round(ERAS[i].y + f * (ERAS[i + 1].y - ERAS[i].y));
 }
 const fmtYear = y => y < 0 ? `${Math.abs(y).toLocaleString('he-IL')} לפנה״ס` : y < 1500 ? `${y} לספירה` : String(y);
-const eraAt = p => ERAS[Math.min(Math.floor(p + 1e-9), ERAS.length - 1)].n;
+const eraAt = p => ERAS[Math.max(0, Math.min(Math.floor((p || 0) + 1e-9), ERAS.length - 1))].n;
 
 // ---------- מצב ----------
 const $ = id => document.getElementById(id);
@@ -108,6 +108,15 @@ function drawStrata() {
     return scene ? `<div class="layer" style="height:${H}px;background:${e.c}">${scene()}</div>`
       : `<div class="layer" style="height:${H}px;background:linear-gradient(${e.c},${nxt})"><b>${e.n}</b></div>`;
   }).join('');
+  // קווי שנים אופקיים ("זום"): קו כל רבע תקופה. הקו של המיקום הנוכחי נמצא תמיד באמצע המסך
+  const top0 = (window.INTRO ? H : 0) + H / 2;
+  let marks = '';
+  for (let k = 0; k <= (ERAS.length - 1) * 4; k++) {
+    const pp = k / 4, major = k % 4 === 0;
+    const label = (major ? ERAS[pp].n + ' · ' : '') + fmtYear(yearAt(pp));
+    marks += `<div class="mark${major ? ' major' : ''}" style="top:${pp * H}px"><span></span></div>`.replace('<span></span>', `<span>${label}</span>`);
+  }
+  $('strata').insertAdjacentHTML('beforeend', `<div class="marks" style="top:${top0}px">${marks}</div>`);
   $('rail').innerHTML = ERAS.map((e, i) => `<div class="tick" style="top:${railPct(i) - 5}%"><span>${e.n}</span></div>`).join('');
   setPos(progress, false);
 }
@@ -179,17 +188,20 @@ function finish(ans) {
   if (T.f === 0) return showResult(T, from, to, tierKey);
   // תשובה נכונה: תיבת התשובה "שוקעת" עם העולם, והשנים נספרות עליה, עד שהיא מגיעה ליעד
   $('qCard').classList.remove('slide-in'); $('qCard').classList.add('out');
-  const dock = $('dock'); dock.classList.add('sinking'); $('answer').value = ans.display;
-  countYears(from, to, () => setTimeout(() => { dock.classList.remove('sinking'); $('qCard').classList.remove('out'); showResult(T, from, to, tierKey); }, 450));
+  const dock = $('dock'), box = dock.firstElementChild; $('answer').value = ans.display;
+  const r = box.getBoundingClientRect();
+  dock.style.setProperty('--dy', (innerHeight / 2 - (r.top + r.height / 2)) + 'px');   // מרחק עד קו האמצע
+  dock.classList.add('sinking'); document.body.classList.add('diving');
+  countYears(from, to, () => setTimeout(() => { dock.classList.remove('sinking'); document.body.classList.remove('diving'); $('qCard').classList.remove('out'); showResult(T, from, to, tierKey); }, 450));
 }
 function countYears(from, to, done) {
   setPos(to, true);
   const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1800;
-  (function step(now) {
-    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+  (function step() {
+    const k = Math.max(0, Math.min(1, (performance.now() - t0) / dur)) || 0, e = 1 - Math.pow(1 - k, 3);
     showYear(from + (to - from) * e);
     if (k < 1) requestAnimationFrame(step); else { showYear(to); done(); }
-  })(t0);
+  })();
 }
 function showResult(T, from, to, key) {
   $('qCard').hidden = true; $('dock').hidden = true; $('result').hidden = false;
