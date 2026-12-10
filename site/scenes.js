@@ -200,7 +200,7 @@ window.SCENES = {};
 </svg>`;
   };
 
-  // ---------- כפר (6,000 לפנה״ס): בוקר, בתי בוץ, שדות חיטה, ממגורה, ומועצת זקנים מתחת לעץ ----------
+  // ---------- כפר, אפשרות א (6,000 לפנה״ס): בוקר, בתי בוץ, שדות חיטה, ממגורה, ומועצת זקנים מתחת לעץ ----------
   // דמות ביום: גלימה פשוטה בצבע אדמה. pose: 0 עומדת, 1 מעדר, 2 כד על הראש, 3 יושבת, 4 מדברת (יד מורמת)
   function villager(x, base, s, flip, c, pose = 0) {
     const skin = '#8a5a3a', sh = '#00000030';
@@ -234,7 +234,7 @@ window.SCENES = {};
     return `<path transform="translate(${x} ${y}) scale(${sc})" d="${d}" fill="${fill}"/>`;
   }
 
-  SCENES[2] = () => {
+  SCENES['2a'] = () => {   // אפשרות א (בוקר). לא בשימוש כרגע
     seed = 53;
     // שדות: רצועות חיטה בפרספקטיבה
     let fields = '';
@@ -286,6 +286,76 @@ window.SCENES = {};
   ${villager(980, 860, 1.1, -1, '#9a4a3a', 2)}${villager(1060, 870, 0.8, -1, '#4a6a8a', 0)}
   ${goat(1260, 850, 1.1, -1)}${goat(1330, 870, 1, 1, '#9a8a7a')}${goat(1200, 880, 0.9, 1, '#d8d0c0')}
   ${grass(80, 960, 1.6, '#5a6a2a')}${grass(520, 975, 1.3, '#6a7a32')}${grass(1500, 965, 1.7, '#5a6a2a')}${grass(1180, 980, 1.2, '#6a7a32')}${grass(40, 880, 1, '#6a7a32')}
+</svg>`;
+  };
+
+  // ---------- כפר, אפשרות ב: שקיעה. כפר בתים צפופים על גבעה, חלונות מוארים, אלומות חיטה, ומועצה סביב מדורה ----------
+  function sheaf(x, base, s) {
+    return `<g transform="translate(${x} ${base}) scale(${s})"><path d="M-6 0L-3 -34L-16 -76Q0 -86 16 -76L3 -34L6 0z" fill="#7a4a1e"/><path d="M3 -34L16 -76Q8 -82 0 -82L1 -34z" fill="#d08a3a" opacity=".75"/><rect x="-6" y="-38" width="12" height="5" fill="#2a1a0c"/></g>`;
+  }
+  SCENES[2] = () => {   // אפשרות ב (שקיעה)
+    seed = 71;
+    // הכפר על הגבעה: בתים מלבניים צפופים בשכבות, עם פתחים מוארים
+    let town = '';
+    const rows = [[560, 1180, 600, 46], [600, 1240, 650, 52], [520, 1290, 700, 58]];
+    rows.forEach(([x0, x1, base, hMax], r) => {
+      let x = x0;
+      while (x < x1) {
+        const w = 50 + rnd() * 50, h = hMax * (0.6 + rnd() * 0.5), c = ['#3a2418', '#432a1c', '#4c301e', '#35211a'][(rnd() * 4) | 0];
+        town += `<rect x="${x}" y="${base - h}" width="${w}" height="${h + 40}" fill="${c}"/><rect x="${x - 3}" y="${base - h - 5}" width="${w + 6}" height="6" fill="#2a1a10"/>`;
+        town += `<rect x="${x}" y="${base - h}" width="${w}" height="${h + 40}" fill="url(#sunside)"/>`;
+        if (rnd() < 0.6) town += `<rect x="${x + w * 0.4}" y="${base - h * 0.55}" width="${w * 0.18}" height="${h * 0.3}" fill="#ffb24f"/><circle cx="${x + w * 0.49}" cy="${base - h * 0.4}" r="${w * 0.5}" fill="url(#vglw)"/>`;
+        if (rnd() < 0.3) town += `<path d="M${x + w * 0.7} ${base - h - 4}l6 -30M${x + w * 0.7 + 12} ${base - h - 4}l6 -30M${x + w * 0.7 + 2} ${base - h - 14}h14M${x + w * 0.7 + 4} ${base - h - 24}h14" stroke="#24160c" stroke-width="2.5"/>`;
+        if (rnd() < 0.18) town += `<g transform="translate(${x + w * 0.3} ${base - h - 4}) scale(.42)" fill="#1a100a"><circle cy="-62" r="9"/><path d="M-11-50h22l4 50h-30z"/></g>`;
+        x += w + 2;
+      }
+    });
+    let birds = '';
+    for (let k = 0; k < 9; k++) { const bx = 300 + rnd() * 900, by = 200 + rnd() * 160, sc = 0.6 + rnd() * 0.8; birds += `<path d="M${bx} ${by}q${8 * sc} ${-7 * sc} ${16 * sc} 0q${8 * sc} ${-7 * sc} ${16 * sc} 0" stroke="#2a1420" stroke-width="2" fill="none"/>`; }
+    let sheaves = '';
+    for (let k = 0; k < 9; k++) sheaves += sheaf(60 + k * 58 + rnd() * 20, 840 + (k % 2) * 18, 0.9 + rnd() * 0.3);
+    for (let k = 0; k < 6; k++) sheaves += sheaf(1180 + k * 66 + rnd() * 20, 850 + (k % 2) * 16, 0.9 + rnd() * 0.3);
+    const FX = 860, FY = 790;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="v2sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#020403"/><stop offset=".15" stop-color="#241a3a"/><stop offset=".34" stop-color="#5e2f4e"/><stop offset=".5" stop-color="#b8573a"/><stop offset=".62" stop-color="#f0a050"/>
+    </linearGradient>
+    <radialGradient id="v2sun" cx="1010" cy="560" r="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd690" stop-opacity=".85"/><stop offset=".18" stop-color="#ff9a50" stop-opacity=".45"/><stop offset="1" stop-color="#ff9a50" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sunside" x1="1" x2="0"><stop offset="0" stop-color="#ff9a50" stop-opacity=".28"/><stop offset=".5" stop-color="#ff9a50" stop-opacity="0"/></linearGradient>
+    <radialGradient id="vglw"><stop offset="0" stop-color="#ffb24f" stop-opacity=".35"/><stop offset="1" stop-color="#ffb24f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="v2fire" cx="${FX}" cy="${FY}" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="v2smoke" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a2a30" stop-opacity=".5"/><stop offset="1" stop-color="#3a2a30" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#v2sky)"/>
+  <rect width="1600" height="1000" fill="url(#v2sun)"/>
+  <circle cx="1010" cy="580" r="70" fill="#ffdc96"/>
+  <g fill="#c86a5a" opacity=".45"><ellipse cx="420" cy="380" rx="180" ry="10"/><ellipse cx="1180" cy="420" rx="220" ry="9"/><ellipse cx="760" cy="300" rx="140" ry="7"/></g>
+  ${birds}
+  ${ridge(610, 80, '#4a2a40', 8)}
+  ${ridge(640, 50, '#38202e', 11)}
+  <!-- הגבעה של הכפר -->
+  <path d="M420 760Q560 600 900 580T1440 760z" fill="#2a1810"/>
+  <path class="smoke" d="M760 560q-30 -60 0 -120t-16 -130h44q-8 70 16 130t-24 120z" fill="url(#v2smoke)"/>
+  <path class="smoke" d="M1090 600q-30 -60 0 -120t-16 -120h44q-8 60 16 120t-24 120z" fill="url(#v2smoke)" style="animation-delay:-3s"/>
+  ${town}
+  <!-- ממגורה גבוהה בקצה הכפר -->
+  <rect x="1300" y="620" width="60" height="120" fill="#3a2418"/><path d="M1292 622L1330 570L1368 622z" fill="#2a1810"/><rect x="1300" y="620" width="60" height="120" fill="url(#sunside)"/>
+  <path d="M-20 740Q500 720 800 734T1620 728V1000H-20z" fill="#1e1410"/>
+  <rect width="1600" height="1000" fill="url(#v2fire)" class="glow"/>
+  ${sheaves}
+  <!-- מועצת הכפר סביב מדורה, מתחת לגבעה -->
+  ${stander(FX + 150, FY + 10, 0.8, -1, 1)}
+  ${stander(FX - 120, FY - 6, 0.66, 1, 0)}${stander(FX + 60, FY - 10, 0.62, -1, 0)}
+  <g class="fire" transform="translate(${FX} ${FY}) scale(1.1)">
+    <path d="M-46 4l88-18M-40-14l84 16" stroke="#2a1a10" stroke-width="10" stroke-linecap="round"/>
+    <path class="f1" d="M0 0C-34-4-30-40-12-62C-14-40 0-36 2-56C10-38 28-30 22-12C18 0 10 2 0 0z" fill="url(#flame)"/>
+    <path class="f2" d="M-4 0C-22-6-18-28-6-40C-4-26 6-24 8-34C16-20 18-8 10-2z" fill="#ffe3a0"/>
+    <circle class="e1" cx="6" cy="-70" r="2" fill="#ffb15c"/><circle class="e2" cx="-10" cy="-60" r="1.6" fill="#ffb15c"/>
+  </g>
+  ${sitter(FX - 200, FY + 40, 0.9, 1)}${sitter(FX - 80, FY + 52, 0.85, 1)}${sitter(FX + 90, FY + 50, 0.85, -1)}
+  <path d="M-20 900Q500 870 800 886T1620 878V1000H-20z" fill="#0c0806"/>
+  ${tuft(120, 910, 2.2, 1)}${tuft(460, 920, 1.8, -1)}${tuft(1120, 915, 2, 1)}${tuft(1480, 905, 2.4, -1)}${tuft(820, 930, 1.6, 1)}
 </svg>`;
   };
 }
