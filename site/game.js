@@ -192,6 +192,9 @@ function finish(ans) {
   const dock = $('dock'), box = dock.firstElementChild; $('answer').value = ans.display;
   const r = box.getBoundingClientRect();
   dock.style.setProperty('--dy', (innerHeight / 2 - (r.top + r.height / 2)) + 'px');   // מרחק עד קו האמצע
+  // תווית קטנה בצד התיבה: כמה שנים התקדמת בתשובה הזאת
+  const gain = Math.round(yearAt(to) - yearAt(from));
+  $('sinkGain').innerHTML = `<svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>${gain.toLocaleString('en-US')} שנים`;
   dock.classList.add('sinking'); document.body.classList.add('diving');
   countYears(from, to, () => setTimeout(() => { dock.classList.remove('sinking'); document.body.classList.remove('diving'); $('qCard').classList.remove('out'); showResult(T, from, to, tierKey); }, 450));
 }
@@ -206,6 +209,8 @@ function countYears(from, to, done) {
 }
 function showResult(T, from, to, key) {
   $('qCard').hidden = true; $('dock').hidden = true; $('result').hidden = false;
+  // קודם מופיע סמל הדרגה לבד, ורק אחריו הנתונים אחד אחרי השני
+  $('result').classList.remove('staged'); void $('result').offsetWidth; $('result').classList.add('staged');
   $('rankIcon').innerHTML = iconSvg(key); $('rankIcon').className = 'rank-icon ' + key;
   $('rank').textContent = T.n;
   $('pts').textContent = `+${T.p} נקודות`;
@@ -225,10 +230,12 @@ function endGame() {
   const bonus = log.every(l => l.tierKey === 'elite');   // בונוס: כל התשובות ברמת אליטה
   const show = () => {
     $('result').hidden = true; $('final').hidden = false; $('step').textContent = 'סיכום';
+    $('fDay').textContent = 'יום #1 הסתיים';
     $('fScore').textContent = score;
     $('fYear').textContent = fmtYear(yearAt(progress)); $('fEra').textContent = eraAt(progress);
     let best = score; try { best = Math.max(score, +localStorage.getItem('hegemon.best') || 0); localStorage.setItem('hegemon.best', best); } catch (e) {}
     $('fBest').textContent = best;
+    drawFinal();
     $('review').innerHTML = '';
     for (const l of log) {
       const d = document.createElement('details'), s = document.createElement('summary');
@@ -245,6 +252,63 @@ function endGame() {
     }
   };
   if (bonus) { const from = progress; progress = ERAS.length - 1; countYears(from, progress, show); } else show();
+}
+
+// ---------- מסך הסיום: התפלגות, יומן המסע ודרגות ----------
+const MAX_SCORE = 700;
+const BANDS = [   // [מינימום, דרגה, טקסט]. טיוטה: דריה מאשרת את הניסוחים
+  [650, 'elite', 'אליטה. ההגמוניה בידייך.'],
+  [500, 'parliament', 'פרלמנט. הקול שלך נשמע באולם.'],
+  [350, 'ruler', 'שליט. הכתר כבד, אבל יושב טוב.'],
+  [200, 'bourgeois', 'בורגני. כבר יש לך מה להפסיד.'],
+  [0, 'prole', 'פרולטריון. כל ההיסטוריה עוד לפנייך.']
+];
+function drawFinal() {
+  // התפלגות לדוגמה (פעמון), עד שיהיו נתונים אמיתיים מ־Firebase
+  // רוחב הציורים לפי רוחב הכרטיס בפועל, כדי שהטקסט לא יתכווץ בטלפון
+  const W = Math.max(300, Math.round($('final').clientWidth - 60) || 600);
+  $('fDist').setAttribute('viewBox', `0 0 ${W} 170`); $('fLog').setAttribute('viewBox', `0 0 ${W} 260`);
+  const MU = 330, SD = 120, x0 = 14, x1 = W - 14, base = 130;
+  const X = v => x0 + (x1 - x0) * v / MAX_SCORE, pdf = v => Math.exp(-((v - MU) ** 2) / (2 * SD * SD));
+  let line = '';
+  for (let v = 0; v <= MAX_SCORE; v += 10) line += `${v ? 'L' : 'M'}${X(v).toFixed(1)} ${(base - pdf(v) * 105).toFixed(1)}`;
+  const erf = z => { const t = 1 / (1 + 0.3275911 * Math.abs(z)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496735) * t + 0.254829592) * t * Math.exp(-z * z); return z < 0 ? -y : y; };
+  const pct = Math.round(50 * (1 + erf((score - MU) / (SD * Math.SQRT2))));
+  const sx = X(Math.min(score, MAX_SCORE)), sy = base - pdf(Math.min(score, MAX_SCORE)) * 105;
+  let ticks = '';
+  for (let v = 0; v <= MAX_SCORE; v += W < 420 ? 200 : 100) ticks += `<line x1="${X(v)}" x2="${X(v)}" y1="${base}" y2="${base + 5}" stroke="#ece7dc44"/><text x="${X(v)}" y="${base + 20}" class="ax">${v}</text>`;
+  $('fDist').innerHTML = `<defs><linearGradient id="dfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a84e" stop-opacity=".35"/><stop offset="1" stop-color="#d9a84e" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line}L${x1} ${base}L${x0} ${base}z" fill="url(#dfill)"/><path d="${line}" fill="none" stroke="#d9a84e" stroke-width="2.5"/>
+    <line x1="${x0}" x2="${x1}" y1="${base}" y2="${base}" stroke="#ece7dc33"/>${ticks}
+    <line x1="${sx}" x2="${sx}" y1="${sy}" y2="${base}" stroke="#e0574f" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="6" fill="#e0574f"/>
+    <text x="${sx}" y="${base + 38}" class="you">את</text>`;
+  $('fBetter').textContent = `טוב יותר מ־${Math.max(0, Math.min(99, pct))}% מהשחקנים היום`;
+
+  // יומן המסע: שאלה 1 מימין, ככל שהתשובה מדויקת יותר הסמל עמוק יותר
+  const levels = ['prole', 'bourgeois', 'ruler', 'parliament', 'elite'];
+  const top = 26, gap = 50, lx1 = W - 84, lx0 = 10;
+  let g = '';
+  levels.forEach((k, i) => { const y = top + i * gap; g += `<line x1="${lx0}" x2="${lx1}" y1="${y}" y2="${y}" stroke="#ece7dc1a" stroke-dasharray="3 5"/><text x="${W - 2}" y="${y + 4}" class="lv">${TIERS[k].n}</text>`; });
+  const n = Math.max(log.length, 7), colX = i => lx1 - 20 - i * (lx1 - lx0 - 40) / (n - 1);
+  log.forEach((l, i) => {
+    const x = colX(i), y = top + levels.indexOf(l.tierKey) * gap, prole = l.tierKey === 'prole';
+    g += `<line x1="${x}" x2="${x}" y1="0" y2="${y}" stroke="${prole ? '#b9b2a3' : '#d9a84e'}" stroke-opacity=".45" stroke-width="1.5"/>`;
+    g += `<g transform="translate(${x - 15} ${y - 15}) scale(${30 / 64})" fill="${prole ? '#b9b2a3' : '#d9a84e'}">${ICONS[l.tierKey]}</g>`;
+  });
+  for (let i = 0; i < n; i++) g += `<text x="${colX(i)}" y="${top + 4 * gap + 34}" class="ax">${i + 1}</text>`;
+  $('fLog').innerHTML = g;
+
+  // הדרגה של היום: טווחי ניקוד, והשורה שלך מודגשת
+  const mine = BANDS.find(b => score >= b[0]);
+  $('fBands').innerHTML = '';
+  [...BANDS].reverse().forEach((b, i, arr) => {
+    const hi = i ? arr[i - 1][0] - 1 : null;
+    const range = b[0] === 0 ? `0–${arr[1][0] - 1}` : b === BANDS[0] ? `${b[0]}+` : `${b[0]}–${BANDS[BANDS.indexOf(b) - 1][0] - 1}`;
+    const li = document.createElement('li'); if (b === mine) li.className = 'me';
+    li.innerHTML = `<span class="bi ${b[1]}">${iconSvg(b[1])}</span><span class="br"></span><span class="bt"></span>`;
+    li.querySelector('.br').textContent = range; li.querySelector('.bt').textContent = b[2];
+    $('fBands').append(li);
+  });
 }
 
 function reset() {

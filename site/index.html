@@ -39,6 +39,7 @@
     <div class="dock" id="dock" hidden>
       <div class="card dock-in">
         <p class="sink-year" id="sinkYear"></p>
+        <span class="sink-gain" id="sinkGain" aria-hidden="true"></span>
         <div class="timer"><div class="bar" id="bar"></div></div>
         <p class="phase" id="phase"></p>
         <button type="button" class="suggest" id="suggest" hidden></button>
@@ -59,14 +60,17 @@
     </div>
 
     <div class="card final" id="final" hidden>
-      <h2>סוף הסבב</h2>
-      <div class="stats">
-        <div><span class="big" id="fScore"></span><span>נקודות היום</span></div>
-        <div><span class="big" id="fYear"></span><span id="fEra"></span></div>
-        <div><span class="big" id="fBest"></span><span>שיא אישי</span></div>
-      </div>
-      <p class="soon">כאן תופיע ההתפלגות לעומת שחקנים אחרים (שלב 7).</p>
-      <h3>השאלות של היום</h3>
+      <div class="f-head"><span class="f-brand">הגמון</span><span class="f-day" id="fDay"></span></div>
+      <div class="f-score"><span class="f-num" id="fScore"></span><span class="f-year" id="fYear"></span></div>
+      <p class="f-sub"><span id="fEra"></span> · שיא אישי: <b id="fBest"></b></p>
+      <svg class="f-dist" id="fDist" viewBox="0 0 600 170" aria-hidden="true"></svg>
+      <p class="f-better" id="fBetter"></p>
+      <p class="f-demo">באב הטיפוס ההתפלגות היא דוגמה. הנתונים האמיתיים של כל השחקנים יגיעו בשלב 7.</p>
+      <h3 class="f-h">יומן המסע <small>עמוק יותר = מדויק יותר</small></h3>
+      <svg class="f-log" id="fLog" viewBox="0 0 600 260" aria-hidden="true"></svg>
+      <h3 class="f-h">הדרגה של היום</h3>
+      <ul class="f-bands" id="fBands"></ul>
+      <h3 class="f-h">השאלות של היום <small>לחצי על שאלה כדי לראות את התשובות</small></h3>
       <div id="review"></div>
       <button type="button" class="next" id="again">לשחק שוב (רק באב הטיפוס)</button>
     </div>

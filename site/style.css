@@ -158,3 +158,55 @@ body.hurry #alarm{animation:alarm 1s ease-in-out infinite}
 body.hurry #bar{background:#e0574f}
 @keyframes alarm{0%,100%{opacity:0}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){body.hurry #alarm{animation:none;opacity:.6}}
+
+/* ---------- מסך הסיום ---------- */
+.final{max-width:680px}
+.f-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.f-brand{font:900 30px/1 "Frank Ruhl Libre",serif;color:var(--gold)}
+.f-day{color:var(--dim);font-size:13px;letter-spacing:.06em}
+.f-score{display:flex;align-items:baseline;gap:14px;margin-top:14px}
+.f-num{font:900 clamp(64px,13vw,96px)/1 "Frank Ruhl Libre",serif;color:var(--ink)}
+.f-year{color:var(--gold);font-weight:700;font-size:18px}
+.f-sub{margin:4px 0 6px;color:var(--dim)}
+.f-sub b{color:var(--gold)}
+.f-dist,.f-log{display:block;width:100%;height:auto;overflow:visible;direction:ltr}
+.f-dist .ax,.f-log .ax{fill:#ece7dc77;font-size:12px;text-anchor:middle;font-family:Assistant,sans-serif}
+.f-dist .you{fill:#e0574f;font-size:14px;font-weight:700;text-anchor:middle;font-family:Assistant,sans-serif}
+.f-log .lv{fill:#ece7dcaa;font-size:13px;text-anchor:end;direction:ltr;font-family:Assistant,sans-serif}
+.f-better{margin:10px 0 2px;color:var(--gold);font-weight:700;letter-spacing:.02em}
+.f-demo{margin:0;color:var(--dim);font-size:12px}
+.f-h{display:flex;align-items:baseline;gap:10px;margin:26px 0 10px;font-size:15px;letter-spacing:.04em;color:var(--dim);border-bottom:1px dashed var(--line);padding-bottom:6px}
+.f-h small{font-size:12px;font-weight:400;opacity:.8}
+.f-bands{list-style:none;margin:0;padding:0}
+.f-bands li{display:grid;grid-template-columns:28px 70px minmax(0,1fr);align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #ece7dc14;color:var(--dim);font-size:15px}
+.f-bands li.me{color:var(--ink);font-weight:700;background:#d9a84e14;border-radius:8px}
+.f-bands .bi{width:24px;height:24px;color:var(--gold)}
+.f-bands .bi.prole{color:#b9b2a3}
+.f-bands .bi svg{width:100%;height:100%}
+.f-bands .br{color:var(--gold);font-weight:700;direction:ltr;text-align:right}
+.final #again{margin-top:18px}
+
+/* התשובה ששוקעת: מסגרת אחרת מתיבת המענה (לוחית כהה עם מסגרת זהב כפולה), ותווית "+שנים" בצד */
+.dock.sinking .dock-in{background:linear-gradient(180deg,#1c2639f2,#101725f2);border:2px solid var(--gold);border-radius:14px;box-shadow:0 0 0 5px #0e1420,0 0 0 6px #d9a84e66,0 14px 34px #000b}
+.dock.sinking .dock-in::before{display:none}
+.dock.sinking input{border:none;background:transparent;font-size:24px;padding-block:4px;font-family:"Frank Ruhl Libre",serif;font-weight:900}
+.sink-gain{display:none}
+.dock.sinking .sink-gain{display:inline-flex;align-items:center;gap:5px;position:absolute;top:50%;right:calc(100% + 16px);translate:0 -50%;white-space:nowrap;
+  background:#0e1420e6;border:1px solid #d9a84e99;border-radius:999px;padding:5px 12px 5px 10px;color:var(--gold);font-weight:700;font-size:15px;direction:rtl;
+  animation:gainIn .5s .35s cubic-bezier(.3,1.6,.5,1) both}
+.sink-gain svg{width:13px;height:13px;flex:none}
+@keyframes gainIn{from{opacity:0;transform:translateX(14px) scale(.7)}to{opacity:1;transform:none}}
+@media(max-width:700px){.dock.sinking .sink-gain{right:auto;left:10px;font-size:13px;padding:4px 9px}.dock.sinking input{padding-left:96px;font-size:21px}.dock.sinking .sink-year{padding-left:96px}}
+@media(prefers-reduced-motion:reduce){.dock.sinking .sink-gain{animation:none}}
+
+/* מסך התוצאה: סמל הדרגה מופיע ראשון, ואחריו הנתונים בזה אחר זה */
+.result.staged{animation:none}
+.result.staged .rank-icon{animation:iconPop .7s cubic-bezier(.3,1.5,.5,1) both}
+.result.staged .rank-label,.result.staged .rank,.result.staged .pts,.result.staged .moved,.result.staged .next{animation:fadeUp .45s ease-out both}
+.result.staged .rank-label,.result.staged .rank{animation-delay:.9s}
+.result.staged .pts{animation-delay:1.25s}
+.result.staged .moved{animation-delay:1.55s}
+.result.staged .next{animation-delay:1.9s}
+@keyframes iconPop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.result.staged *{animation:none!important}}

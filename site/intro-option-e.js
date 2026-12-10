@@ -182,4 +182,107 @@ window.INTRO_OPTIONS = window.INTRO_OPTIONS || {};
     for (let i = 0; i < 80; i++) b += `<circle cx="${(rnd() * 1600).toFixed(1)}" cy="${(770 + rnd() * 230).toFixed(1)}" r="${(0.6 + rnd() * 1.3).toFixed(2)}" fill="#fff" opacity="${(0.2 + rnd() * 0.55).toFixed(2)}"/>`;
     return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}${b}</svg>`;
   };
+
+  // ---------- טיוטה ו: אותו קולאז' בגרסת לילה (לפי תמונת ההשראה השנייה) ----------
+  const glowDot = (x, y, r, c = '#ffcf7a', o = 1) => `<circle cx="${x}" cy="${y}" r="${r * 4}" fill="url(#glw)" opacity="${o}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const nPiece = (x, y, w, h, content, lights = () => '', { dim = 'night', j = 3 } = {}) => {
+    const id = 'np' + (++uid), pts = torn(w, h, j, 30);
+    return `<g transform="translate(${x} ${y})" filter="url(#nsh)">
+      <clipPath id="${id}"><polygon points="${pts}"/></clipPath>
+      <g clip-path="url(#${id})"><g filter="url(#${dim})">${content(w, h)}</g>${lights(w, h)}</g>
+      <polygon points="${pts}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2"/>
+    </g>`;
+  };
+  const lamp = (x, y, h) => `<rect x="${x - 2}" y="${y}" width="4" height="${h}" fill="#0c0f14"/><path d="M${x} ${y}q14-2 20 8" stroke="#0c0f14" stroke-width="4" fill="none"/>${glowDot(x + 20, y + 12, 5)}`;
+  const torch = (x, y) => `<rect x="${x - 2}" y="${y}" width="4" height="46" fill="#3a2614"/><path d="M${x} ${y - 22}q10 10 4 20q-4 4-8 0q-6-10 4-20z" fill="#ffb347"/>${glowDot(x, y - 10, 4, '#ffd27a', 0.9)}`;
+  const candles = (w, y0, n) => { let o = ''; for (let i = 0; i < n; i++) o += glowDot(rnd() * w, y0 + rnd() * 40, 2.2, '#ffd99a', 0.7); return o; };
+  const nightMap = (w, h) => `<rect width="${w}" height="${h}" fill="#1b2a44"/><rect x="8" y="8" width="${w - 16}" height="${h - 16}" fill="none" stroke="#c9b27a" stroke-width="2"/>${worldMap(w, h).replace(/<rect[^>]*fill="#e6d7b0"\/>/, '').replace(/fill="#(c98f4a|8fae6b|d6b35a|c9764a|9fb86e|d6a85a)"/g, 'fill="#cdbb8a"').replace(/stroke="#b9a57a"/g, 'stroke="#2b3d5c"')}`;
+  const torchMarch = (w, h) => {
+    let o = `<rect width="${w}" height="${h}" fill="#0d1018"/>`;
+    o += `<path d="M0 0h${w * 0.32}v${h * 0.62}H0z" fill="#2a2320"/><path d="M${w * 0.6} ${h * 0.06}h${w * 0.4}v${h * 0.6}h-${w * 0.4}z" fill="#241f1d"/><path d="M${w * 0.42} ${h * 0.24}h${w * 0.14}v${h * 0.4}h-${w * 0.14}z" fill="#1a1a20"/>`;
+    o += windows(6, 10, w * 0.3, h * 0.5, 4, 6, '#3a2a1c') + windows(w * 0.61, h * 0.1, w * 0.38, h * 0.5, 5, 6, '#3a2a1c');
+    o += `<path d="M0 ${h * 0.62}h${w}v${h * 0.38}H0z" fill="#16130f"/>`;
+    return o + crowd(w, h * 0.82, 5, 24, 0.95, ['#07080b', '#0e0d0c', '#151210'], 0.3);
+  };
+  const torchMarchLights = (w, h) => {
+    let o = '';
+    for (let i = 0; i < 14; i++) if (rnd() < 0.45) o += `<rect x="${10 + (i % 4) * w * 0.075}" y="${16 + Math.floor(i / 4) * h * 0.08}" width="${w * 0.05}" height="${h * 0.05}" fill="#f0b35a" opacity=".55"/>`;
+    for (let i = 0; i < 12; i++) if (rnd() < 0.4) o += `<rect x="${w * 0.62 + (i % 5) * w * 0.076}" y="${h * 0.12 + Math.floor(i / 5) * h * 0.08}" width="${w * 0.05}" height="${h * 0.05}" fill="#f0b35a" opacity=".5"/>`;
+    o += lamp(w * 0.36, h * 0.3, h * 0.4) + lamp(w * 0.86, h * 0.36, h * 0.34);
+    const signs = [['שלום', 0.2, 0.62], ['חופש', 0.4, 0.66], ['דמוקרטיה עכשיו', 0.63, 0.6], ['זכויות אדם', 0.85, 0.66]];
+    for (const [t, sx, sy] of signs) { const sw = t.length * 13 + 22; o += `<rect x="${w * sx - 2}" y="${h * sy}" width="4" height="${h * 0.14}" fill="#2a1d12"/><rect x="${w * sx - sw / 2}" y="${h * sy - 34}" width="${sw}" height="40" fill="#e9dcc0"/>${txt(w * sx, h * sy - 7, 21, t, INK, 900)}`; }
+    for (const x of [0.1, 0.3, 0.52, 0.74, 0.94]) o += torch(w * x, h * 0.68);
+    return o + candles(w, h * 0.84, 18) + `<rect y="${h * 0.86}" width="${w * 0.3}" height="4" fill="#5a5d66"/>${Array.from({ length: 8 }, (_, i) => `<rect x="${i * w * 0.04}" y="${h * 0.86}" width="3" height="${h * 0.1}" fill="#5a5d66"/>`).join('')}`;
+  };
+  const desk = (w, h) => {
+    let o = `<rect width="${w}" height="${h}" fill="#0b0d12"/>`;
+    // מסכים של חדר חדשות
+    for (const [x, y, sw, sh] of [[0.5, 0.06, 0.2, 0.16], [0.72, 0.04, 0.22, 0.2], [0.56, 0.25, 0.16, 0.13], [0.74, 0.27, 0.2, 0.12]]) o += `<rect x="${w * x}" y="${h * y}" width="${w * sw}" height="${h * sh}" fill="#20385a"/><rect x="${w * x + 4}" y="${h * y + 4}" width="${w * sw - 8}" height="${h * sh - 8}" fill="#3e6a9a"/>${person(w * x + w * sw / 2, h * (y + sh) - 4, 0.7, '#1a2a40')}`;
+    o += `<path d="M${w * 0.46} ${h * 0.46}h${w * 0.5}l${w * 0.04} ${h * 0.08}h-${w * 0.58}z" fill="#1c2026"/>`;
+    // מאזני צדק
+    o += `<rect x="${w * 0.22}" y="${h * 0.1}" width="5" height="${h * 0.46}" fill="#8a6a2c"/><path d="M${w * 0.08} ${h * 0.16}h${w * 0.3}" stroke="#8a6a2c" stroke-width="5"/>
+      <path d="M${w * 0.08} ${h * 0.16}l-${w * 0.05} ${h * 0.16}M${w * 0.08} ${h * 0.16}l${w * 0.05} ${h * 0.16}M${w * 0.38} ${h * 0.14}l-${w * 0.05} ${h * 0.14}M${w * 0.38} ${h * 0.14}l${w * 0.05} ${h * 0.14}" stroke="#8a6a2c" stroke-width="1.5"/>
+      <path d="M${w * 0.02} ${h * 0.32}q${w * 0.06} ${h * 0.05} ${w * 0.12} 0z" fill="#8a6a2c"/><path d="M${w * 0.32} ${h * 0.28}q${w * 0.06} ${h * 0.05} ${w * 0.12} 0z" fill="#8a6a2c"/><path d="M${w * 0.18} ${h * 0.58}h${w * 0.1}l-${w * 0.02}-${h * 0.03}h-${w * 0.06}z" fill="#8a6a2c"/>`;
+    o += `<rect y="${h * 0.58}" width="${w}" height="${h * 0.42}" fill="#2a1d14"/>`;
+    // עיתונים
+    const np = (x, y, rot, a, b2) => `<g transform="rotate(${rot} ${x} ${y})"><rect x="${x}" y="${y}" width="${w * 0.36}" height="${h * 0.42}" fill="#d9cfb8"/>${txt(x + w * 0.18, y + 22, 13, 'הדף היומי', '#3a342b', 700)}<rect x="${x + 10}" y="${y + 28}" width="${w * 0.36 - 20}" height="2" fill="#3a342b"/>${txt(x + w * 0.18, y + 62, 23, a, INK, 900, 'font-family="Frank Ruhl Libre, serif"')}${b2 ? txt(x + w * 0.18, y + 96, 22, b2, INK, 900, 'font-family="Frank Ruhl Libre, serif"') : ''}${lines(x + 12, y + 112, w * 0.18, 6, 12, '#6b604e', 3)}<rect x="${x + w * 0.22}" y="${y + 110}" width="${w * 0.11}" height="${h * 0.16}" fill="#8c8474"/></g>`;
+    o += np(w * 0.05, h * 0.6, -6, 'הצבעה היסטורית', 'הדיקטטור הודח') + np(w * 0.44, h * 0.62, 4, 'הסכם שלום', '');
+    // פטיש שופטים
+    o += `<g transform="rotate(-24 ${w * 0.8} ${h * 0.86})"><rect x="${w * 0.72}" y="${h * 0.82}" width="${w * 0.14}" height="${h * 0.07}" rx="6" fill="#4a2a16"/><rect x="${w * 0.78}" y="${h * 0.88}" width="${w * 0.02}" height="${h * 0.2}" fill="#5a3a20"/></g>`;
+    return o;
+  };
+  const deskLights = (w, h) => `<rect width="${w}" height="${h}" fill="url(#deskLamp)"/>${glowDot(w * 0.7, h * 0.14, 6, '#9cc8ff', 0.5)}`;
+  const gate = (w, h) => {
+    let o = `<rect width="${w}" height="${h}" fill="#0b1020"/>`;
+    o += `<path d="M${w * 0.18} ${h * 0.46}V${h * 0.26}h${w * 0.64}v${h * 0.2}z" fill="#d8d0bc"/><path d="M${w * 0.34} ${h * 0.26}l${w * 0.16}-${h * 0.08}l${w * 0.16} ${h * 0.08}z" fill="#c8bfa8"/>`;
+    for (let i = 0; i < 6; i++) o += `<rect x="${w * (0.37 + i * 0.054)}" y="${h * 0.27}" width="${w * 0.018}" height="${h * 0.18}" fill="#efe6d0"/>`;
+    o += windows(w * 0.19, h * 0.28, w * 0.15, h * 0.16, 3, 2, '#f0c46a') + windows(w * 0.66, h * 0.28, w * 0.15, h * 0.16, 3, 2, '#f0c46a');
+    o += `<path d="M0 ${h * 0.46}h${w}v${h * 0.54}H0z" fill="#0e1118"/>`;
+    for (let i = 0; i < 40; i++) o += `<rect x="${i * w / 40}" y="${h * 0.36}" width="3" height="${h * 0.22}" fill="#05070a"/>`;
+    o += `<rect y="${h * 0.38}" width="${w}" height="4" fill="#05070a"/><rect x="${w * 0.08}" y="${h * 0.3}" width="${w * 0.06}" height="${h * 0.3}" fill="#2a2a30"/><rect x="${w * 0.86}" y="${h * 0.3}" width="${w * 0.06}" height="${h * 0.3}" fill="#2a2a30"/>`;
+    return o + crowd(w, h * 0.8, 6, 22, 1, ['#05060a', '#0b0c10', '#12131a'], 0.35);
+  };
+  const gateLights = (w, h) => {
+    let o = glowDot(w * 0.11, h * 0.27, 6) + glowDot(w * 0.89, h * 0.27, 6);
+    for (const [t, x, y] of [['אנחנו העם', 0.3, 0.6], ['צדק', 0.72, 0.62]]) { const sw = t.length * 18 + 30; o += `<rect x="${w * x - sw / 2}" y="${h * y - 32}" width="${sw}" height="44" fill="#ece2c8"/>${txt(w * x, h * y - 2, 28, t, INK, 900)}`; }
+    o += `<g transform="translate(${w * 0.74} ${h * 0.12})" fill="#f2f0ea"><path d="M0 0q20-26 34-10q-14 2-20 14q14-4 26 6q-20 8-40-10z"/></g><path d="M${w * 0.6} ${h * 0.4}L${w * 0.75} ${h * 0.12}L${w * 0.9} ${h * 0.4}z" fill="#bcd4ff" opacity=".06"/>`;
+    return o + candles(w, h * 0.78, 28);
+  };
+  const glowWindows = (w, h, n) => { let o = ''; for (let i = 0; i < n; i++) o += glowDot(rnd() * w, rnd() * h * 0.5, 2, '#ffd27a', 0.5); return o; };
+
+  INTRO_OPTIONS.f = () => {
+    uid = 100;
+    const defs = `<defs>
+      <filter id="nsh" x="-5%" y="-5%" width="112%" height="115%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".7"/></filter>
+      <filter id="night" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".42 .06 0 0 0  .02 .44 .06 0 .005  .02 .08 .62 0 .03  0 0 0 1 0"/></filter>
+      <filter id="lit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".8 .08 0 0 0  .04 .74 .04 0 0  0 .06 .7 0 .01  0 0 0 1 0"/></filter>
+      <filter id="raw"><feColorMatrix type="identity"/></filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .05  0 0 0 .55 0"/></filter>
+      <radialGradient id="glw"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="deskLamp" cx=".35" cy=".8" r=".7"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".28"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="fcenter" cx="800" cy="430" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#04060b" stop-opacity=".72"/><stop offset=".6" stop-color="#04060b" stop-opacity=".3"/><stop offset="1" stop-color="#04060b" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ffade" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="#04060b" stop-opacity="0"/><stop offset=".88" stop-color="#04060b" stop-opacity=".96"/><stop offset="1" stop-color="#04060b"/></linearGradient>
+    </defs>`;
+    let b = `<rect width="1600" height="1000" fill="#0a1120"/>`;
+    for (let i = 0; i < 70; i++) b += `<circle cx="${(rnd() * 1600).toFixed(1)}" cy="${(rnd() * 700).toFixed(1)}" r="${(0.5 + rnd()).toFixed(2)}" fill="#fff" opacity="${(0.15 + rnd() * 0.4).toFixed(2)}"/>`;
+    // שורה עליונה
+    b += nPiece(30, 40, 350, 410, benches, (w, h) => glowWindows(w, h, 8), { dim: 'lit' });
+    b += nPiece(340, 55, 300, 230, booths, () => '', { dim: 'lit' });
+    b += nPiece(440, 250, 240, 250, (w, h) => ballotBox(w, h, '#1a2a48'), (w, h) => glowDot(w * 0.8, h * 0.15, 4, '#ffd99a', 0.6), { dim: 'lit' });
+    b += nPiece(625, 40, 330, 300, assembly, () => '', { dim: 'lit' });
+    b += nPiece(945, 60, 190, 190, (w, h) => `<rect width="${w}" height="${h}" fill="#0b1020"/>${flagRow(6, 18, 7, (w - 10) / 7, h * 0.55)}`, () => '', { dim: 'lit' });
+    b += nPiece(925, 235, 230, 150, nightMap, () => '', { dim: 'raw' });
+    b += nPiece(1140, 40, 430, 290, (w, h) => statue(w, h) , (w, h) => lamp(w * 0.1, h * 0.25, h * 0.5) + lamp(w * 0.9, h * 0.2, h * 0.55) + glowWindows(w, h, 6));
+    b += nPiece(1060, 330, 260, 190, tower, (w, h) => glowDot(w * 0.6, h * 0.08, 5, '#e8f0ff', 0.8) + `<path d="M${w * 0.6} ${h * 0.08}L${w * 0.2} ${h}L${w * 0.75} ${h}z" fill="#e8f0ff" opacity=".07"/>`);
+    b += nPiece(1330, 320, 240, 190, podium, (w, h) => glowDot(w * 0.5, h * 0.4, 3, '#fff', 0.4));
+    b += nPiece(600, 330, 430, 230, roundTable, (w, h) => glowDot(w * 0.9, h * 0.3, 4, '#fff', 0.5), { dim: 'lit' });
+    // שורה תחתונה
+    b += nPiece(-10, 430, 600, 440, torchMarch, torchMarchLights);
+    b += nPiece(580, 500, 470, 400, desk, deskLights, { dim: 'raw' });
+    b += nPiece(1040, 470, 580, 430, gate, gateLights);
+    // גרעיניות, החשכה במרכז, ומעבר לשמי הלילה של היער (#04060b עם כוכבים)
+    b += `<rect width="1600" height="1000" filter="url(#grain)" opacity=".35"/><rect width="1600" height="1000" fill="url(#fcenter)"/><rect width="1600" height="1000" fill="url(#ffade)"/>`;
+    for (let i = 0; i < 90; i++) b += `<circle cx="${(rnd() * 1600).toFixed(1)}" cy="${(860 + rnd() * 140).toFixed(1)}" r="${(0.6 + rnd() * 1.3).toFixed(2)}" fill="#fff" opacity="${(0.2 + rnd() * 0.55).toFixed(2)}"/>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}${b}</svg>`;
+  };
 }
