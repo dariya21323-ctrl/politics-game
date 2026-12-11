@@ -315,3 +315,15 @@ body.summary .meter,body.summary .top{opacity:0;pointer-events:none}
 }
 .result .next:focus-visible,.result .next:focus{outline-color:var(--tc,#c4b0f5)}
 .result .next.fail:focus-visible,.result .next.fail:focus{outline-color:#9aa0ab}
+
+/* שורת הריבועים למעלה: ריבוע לכל שאלה */
+.pips{display:flex;gap:6px;justify-content:center;margin:4px 0 2px;direction:rtl}
+.pip{width:16px;height:16px;border-radius:4px;background:#0f1626;border:1px solid #c4b0f533;box-shadow:inset 0 1px 2px #0008;transition:background .4s,border-color .4s}
+.pip.cur{background:#e0574f;border-color:#ff9b94;animation:pipBlink 1.1s ease-in-out infinite}
+@keyframes pipBlink{50%{background:#5a1f1c;border-color:#e0574f88}}
+.pip.t-elite{background:var(--t-elite);border-color:var(--t-elite)}
+.pip.t-parliament{background:var(--t-parliament);border-color:var(--t-parliament)}
+.pip.t-ruler{background:var(--t-ruler);border-color:var(--t-ruler)}
+.pip.t-bourgeois{background:var(--t-bourgeois);border-color:var(--t-bourgeois)}
+.pip.t-prole{background:var(--t-prole);border-color:var(--t-prole);opacity:.75}
+@media(prefers-reduced-motion:reduce){.pip.cur{animation:none}}

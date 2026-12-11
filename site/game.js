@@ -138,9 +138,19 @@ function setPos(p, animate) {
 }
 function showYear(p) { const y = fmtYear(yearAt(p)); $('year').textContent = y; $('sinkYear').textContent = y; $('eraName').textContent = eraAt(p); $('hudYear').textContent = `${y} · ${eraAt(p)}`; }
 
+// שורת הריבועים למעלה: ריבוע לכל שאלה. הנוכחית מהבהבת באדום, ושאלה שנענתה נצבעת בצבע הדרגה
+// (אם עברת לשאלת גיבוי, הריבוע נצבע מחדש לפי התשובה לשאלת הגיבוי)
+function renderPips() {
+  $('pips').innerHTML = slots.map((_, i) => {
+    const done = [...log].reverse().find(l => l.slot === i);
+    const answering = started && i === slotIdx && !log.some(l => l.slot === i && l.backup === isBackup);
+    return `<span class="pip${answering ? ' cur' : done ? ' t-' + done.tierKey : ''}"></span>`;
+  }).join('');
+}
 function startQuestion() {
   const Q = q();
   $('result').hidden = true; $('qCard').hidden = false; $('dock').hidden = true; slideIn($('qCard'));
+  renderPips();
   $('step').textContent = `שאלה ${slotIdx + 1} מתוך ${slots.length}${isBackup ? ' · שאלת גיבוי' : ''}`;
   $('qType').textContent = Q.type === 'מי טען' ? 'מי טען?' : 'מה המושג?';
   $('qText').textContent = Q.text;
@@ -191,7 +201,7 @@ function submit() {
 function finish(ans) {
   clearInterval(tick); phase = 'reveal'; setInput(false); clearSuggest(); document.body.classList.remove('hurry');
   const tierKey = ans ? ans.tier : 'prole', T = TIERS[tierKey], Q = q();
-  log.push({ Q, tierKey, slot: slotIdx, backup: isBackup });
+  log.push({ Q, tierKey, slot: slotIdx, backup: isBackup }); renderPips();
   const from = progress, to = Math.min(MAX_NO_BONUS, progress + T.f);
   progress = to; score += T.p;
   if (T.f === 0) return showResult(T, from, to, tierKey);
@@ -351,6 +361,6 @@ $('start').addEventListener('click', () => {
   setPos(0, true);                       // יורדים מהקולאז' אל מצב הטבע
   setTimeout(startQuestion, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1700);
 });
-fetch('questions.sample.json').then(r => r.json()).then(d => { slots = d.slots; drawStrata(); showYear(0); $('step').textContent = ''; })
+fetch('questions.sample.json').then(r => r.json()).then(d => { slots = d.slots; renderPips(); drawStrata(); showYear(0); $('step').textContent = ''; })
   .catch(() => { $('qText').textContent = 'לא הצלחתי לטעון את השאלות.'; });
 }
