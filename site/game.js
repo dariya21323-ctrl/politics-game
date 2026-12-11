@@ -200,6 +200,7 @@ function finish(ans) {
   // תווית קטנה בצד התיבה: כמה שנים התקדמת בתשובה הזאת
   const gain = Math.round(yearAt(to) - yearAt(from));
   $('sinkGain').innerHTML = `<svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>${gain.toLocaleString('en-US')} שנים`;
+  dock.style.setProperty('--tc', `var(--t-${tierKey})`);   // התשובה בצבע של הדרגה שלה
   dock.classList.add('sinking'); document.body.classList.add('diving');
   countYears(from, to, () => setTimeout(() => { dock.classList.remove('sinking'); document.body.classList.remove('diving'); $('qCard').classList.remove('out'); showResult(T, from, to, tierKey); }, 450));
 }

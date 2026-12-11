@@ -270,3 +270,8 @@ body.hurry #bar{background:#e0574f}
 .tc-ruler{color:var(--t-ruler)!important;fill:var(--t-ruler)!important}
 .tc-parliament{color:var(--t-parliament)!important;fill:var(--t-parliament)!important}
 .tc-elite{color:var(--t-elite)!important;fill:var(--t-elite)!important}
+
+/* התשובה ששוקעת: הכיתוב והזוהר בצבע של הדרגה */
+.dock.sinking input{color:var(--tc,#f3d48c)!important;-webkit-text-fill-color:var(--tc,#f3d48c);opacity:1;
+  text-shadow:0 0 6px color-mix(in srgb,var(--tc,#d9a84e) 80%,transparent),0 0 16px color-mix(in srgb,var(--tc,#d9a84e) 50%,transparent)}
+.dock.sinking .dock-in{border-color:color-mix(in srgb,var(--tc,#d9a84e) 75%,transparent);box-shadow:0 0 0 1px #000,0 0 22px color-mix(in srgb,var(--tc,#d9a84e) 35%,transparent),0 0 60px color-mix(in srgb,var(--tc,#d9a84e) 14%,transparent),0 14px 30px #000c}
