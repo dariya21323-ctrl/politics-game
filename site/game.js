@@ -220,7 +220,7 @@ function showResult(T, from, to, key) {
   $('result').style.setProperty('--iy', ((rc.top + rc.height / 2) - (ic.top + ic.height / 2)) + 'px');   // המרחק ממקום הסמל למרכז הכרטיס
   $('result').classList.add('staged');
   $('rankIcon').innerHTML = iconSvg(key); $('rankIcon').className = 'rank-icon ' + key;
-  $('rank').textContent = T.n;
+  $('rank').textContent = T.n; $('rank').className = 'rank tc-' + key;
   $('pts').textContent = `+${T.p} נקודות`;
   $('moved').textContent = T.f > 0 ? `התקדמת מ־${fmtYear(yearAt(from))} ל־${fmtYear(yearAt(to))}` : 'נשארת במקום';
   const failedMain = T.f === 0 && !isBackup, last = slotIdx === slots.length - 1;
@@ -247,12 +247,12 @@ function endGame() {
     $('review').innerHTML = '';
     for (const l of log) {
       const d = document.createElement('details'), s = document.createElement('summary');
-      const tag = Object.assign(document.createElement('span'), { className: 'tag', textContent: TIERS[l.tierKey].n });
+      const tag = Object.assign(document.createElement('span'), { className: 'tag tc-' + l.tierKey, textContent: TIERS[l.tierKey].n });
       s.append(`${l.slot + 1}${l.backup ? ' (גיבוי)' : ''}. ${l.Q.text} · `, tag);
       const ul = Object.assign(document.createElement('ul'), { className: 'ans' });
       for (const a of [...l.Q.answers].sort((x, y) => TIER_ORDER.indexOf(x.tier) - TIER_ORDER.indexOf(y.tier))) {
         const li = document.createElement('li');
-        li.append(Object.assign(document.createElement('span'), { className: 't', textContent: TIERS[a.tier].n + ': ' }), a.display);
+        li.append(Object.assign(document.createElement('span'), { className: 't tc-' + a.tier, textContent: TIERS[a.tier].n + ': ' }), a.display);
         ul.append(li);
       }
       d.append(s, ul, Object.assign(document.createElement('p'), { className: 'src', textContent: 'מקור: ' + l.Q.source }));
@@ -296,7 +296,7 @@ function drawFinal() {
   const levels = ['prole', 'bourgeois', 'ruler', 'parliament', 'elite'];
   const top = 26, gap = 50, lx1 = W - 84, lx0 = 10;
   let g = '';
-  levels.forEach((k, i) => { const y = top + i * gap; g += `<line x1="${lx0}" x2="${lx1}" y1="${y}" y2="${y}" stroke="#ece7dc1a" stroke-dasharray="3 5"/><text x="${W - 2}" y="${y + 4}" class="lv">${TIERS[k].n}</text>`; });
+  levels.forEach((k, i) => { const y = top + i * gap; g += `<line x1="${lx0}" x2="${lx1}" y1="${y}" y2="${y}" stroke="#ece7dc1a" stroke-dasharray="3 5"/><text x="${W - 2}" y="${y + 4}" class="lv tc-${k}">${TIERS[k].n}</text>`; });
   const n = Math.max(log.length, 7), colX = i => lx1 - 20 - i * (lx1 - lx0 - 40) / (n - 1);
   log.forEach((l, i) => {
     const x = colX(i), y = top + levels.indexOf(l.tierKey) * gap, prole = l.tierKey === 'prole';
@@ -314,7 +314,7 @@ function drawFinal() {
     const range = b[0] === 0 ? `0–${arr[1][0] - 1}` : b === BANDS[0] ? `${b[0]}+` : `${b[0]}–${BANDS[BANDS.indexOf(b) - 1][0] - 1}`;
     const li = document.createElement('li'); if (b === mine) li.className = 'me';
     li.innerHTML = `<span class="bi ${b[1]}">${iconSvg(b[1])}</span><span class="br"></span><span class="bt"></span>`;
-    li.querySelector('.br').textContent = range; li.querySelector('.bt').textContent = b[2];
+    li.querySelector('.br').textContent = range; li.querySelector('.br').classList.add('tc-' + b[1]); li.querySelector('.bt').textContent = b[2];
     $('fBands').append(li);
   });
 }

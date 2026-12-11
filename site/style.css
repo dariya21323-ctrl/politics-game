@@ -262,3 +262,11 @@ body.hurry #bar{background:#e0574f}
   32%{transform:translateY(var(--iy,0)) scale(1.6)}
   64%{transform:translateY(var(--iy,0)) scale(1.6)}
   100%{opacity:1;transform:none}}
+
+/* צבע לכל דרגה, רק בכיתוב (הסמלים נשארים בזהב) */
+:root{--t-prole:#E0574F;--t-bourgeois:#5FBF77;--t-ruler:#5B9BE6;--t-parliament:#C9D1DA;--t-elite:#D9A84E}
+.tc-prole{color:var(--t-prole)!important;fill:var(--t-prole)!important}
+.tc-bourgeois{color:var(--t-bourgeois)!important;fill:var(--t-bourgeois)!important}
+.tc-ruler{color:var(--t-ruler)!important;fill:var(--t-ruler)!important}
+.tc-parliament{color:var(--t-parliament)!important;fill:var(--t-parliament)!important}
+.tc-elite{color:var(--t-elite)!important;fill:var(--t-elite)!important}
