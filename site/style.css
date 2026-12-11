@@ -428,3 +428,13 @@ body.summary .play{padding-block:24px}
 .ds-banner{transform-box:fill-box;transform-origin:50% 0;animation:dsBanner 7s ease-in-out infinite alternate}
 @keyframes dsBanner{from{transform:skewX(-1.5deg)}to{transform:skewX(1.5deg)}}
 @media(prefers-reduced-motion:reduce){.ds-march,.ds-step,.ds-beam,.ds-civ,.ds-banner{animation:none}}
+/* פרלמנט: אנשים במדרגות, שלטים בהפגנה, הבזק מצלמה */
+.pl-up{animation:plUp 16s linear infinite}
+@keyframes plUp{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate(-30px,-80px) scale(.85);opacity:0}}
+.pl-down{animation:plDown 19s linear infinite;animation-delay:-7s}
+@keyframes plDown{0%{transform:translate(0,0) scale(.9) scaleX(-1);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate(40px,84px) scale(1.05) scaleX(-1);opacity:0}}
+.pl-bob{animation:plBob 1.6s ease-in-out infinite alternate}
+@keyframes plBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-10px) rotate(3deg)}}
+.pl-flash{opacity:0;animation:plFlash 4s linear infinite}
+@keyframes plFlash{0%,88%,100%{opacity:0}90%{opacity:.95}93%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pl-up,.pl-down,.pl-bob,.pl-flash{animation:none}}

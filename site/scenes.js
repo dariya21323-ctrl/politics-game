@@ -1,8 +1,8 @@
 // סצנות התקופות: כל סצנה היא ציור SVG שממלא את הרקע של התקופה.
-// סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3), ממלכה (4) ודיקטטורה (5). לשאר התקופות יש בינתיים תמונה זמנית.
+// סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3), ממלכה (4), דיקטטורה (5) ופרלמנט (6). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -794,6 +794,72 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: 
   <g transform="translate(0 930)"><g class="ds-march">${[0, 1, 2, 3, 4, 5].map(k => `<g transform="translate(${k * 70} 0)">${dsSoldier(1.15)}</g>`).join('')}</g></g>
   ${lamp(150)}${lamp(1450)}
   <path d="M-20 980H1620V1000H-20z" fill="#0c0c10"/>
+</svg>`;
+  };
+
+  // ---------- פרלמנט: בוקר צלול, לבן, תכלת וירוק. בניין לבן עם כיפת נחושת ועמודים, מדרגות, דשא ודגלים (מומצאים).
+  // זז: אנשים במדרגות, הפגנה קטנה עם שלטים, עיתונאי מצלם, יונים, עננים ודגלים ----------
+  function plPerson(s, shirt, pants) {
+    return `<g transform="scale(${s})"><g class="tb-step"><path d="M-6 -52l-5 52h8l5-52z" fill="${pants}"/></g><g class="tb-step tb-alt"><path d="M0 -52l5 52h8l-5-52z" fill="${pants}"/></g>
+      <path d="M-14 -108q14-8 28 0l4 58h-36z" fill="${shirt}"/><path d="M-14 -108q14-8 28 0l4 58h-36z" fill="url(#ctShade)"/><circle cx="0" cy="-120" r="11" fill="url(#plSkin)"/></g>`;
+  }
+  function plProtester(s, shirt, word, delay) {
+    return `<g transform="scale(${s})"><path d="M-6 -52l-5 52h8l5-52zM0 -52l5 52h8l-5-52z" fill="#3a4a5a"/>
+      <path d="M-14 -108q14-8 28 0l4 58h-36z" fill="${shirt}"/><circle cx="0" cy="-120" r="11" fill="url(#plSkin)"/>
+      <g class="pl-bob" style="animation-delay:${delay}s"><path d="M12 -100l4 -80" stroke="#6a4a2a" stroke-width="4"/><rect x="-26" y="-226" width="84" height="48" rx="4" fill="#fbf8f0" stroke="#c8c0b0" stroke-width="2"/>
+      <text x="16" y="-194" text-anchor="middle" font-family="Assistant, sans-serif" font-weight="800" font-size="22" fill="#2a5a9a">${word}</text></g></g>`;
+  }
+  function plReporter(s) {
+    return `<g transform="scale(${s})"><path d="M-6 -52l-5 52h8l5-52zM0 -52l5 52h8l-5-52z" fill="#2a2a34"/><path d="M-14 -108q14-8 28 0l4 58h-36z" fill="#c8a060"/>
+      <circle cx="0" cy="-120" r="11" fill="url(#plSkin)"/><path d="M-6 -104l-22 -10l-2 6l20 10z" fill="url(#plSkin)"/>
+      <rect x="-46" y="-130" width="26" height="18" rx="3" fill="#1a1a22"/><circle cx="-46" cy="-121" r="6" fill="#3a3a44"/><circle class="pl-flash" cx="-52" cy="-121" r="22" fill="#fff"/></g>`;
+  }
+
+  SCENES[6] = () => {
+    seed = 131;
+    let cols = '';
+    for (let k = 0; k < 8; k++) cols += `<rect x="${652 + k * 40}" y="440" width="18" height="180" fill="url(#plCol)"/>`;
+    let steps = '';
+    for (let k = 0; k < 7; k++) steps += `<path d="M${600 - k * 14} ${640 + k * 12}h${400 + k * 28}v12h${-(400 + k * 28)}z" fill="${k % 2 ? '#e6e2da' : '#f2eee6'}"/>`;
+    let wins = '';
+    for (const x0 of [400, 1000]) for (let k = 0; k < 5; k++) wins += `<rect x="${x0 + 14 + k * 40}" y="500" width="18" height="40" rx="9" fill="#9ab4c8"/><rect x="${x0 + 14 + k * 40}" y="566" width="18" height="40" fill="#9ab4c8"/>`;
+    const flag = (x, c1, c2) => `<path d="M${x} 760v-150" stroke="#c8ccd0" stroke-width="4"/><path class="ct-flag" d="M${x + 2} 610h56v14h-56zM${x + 2} 624h56v14h-56zM${x + 2} 638h56v14h-56z" fill="${c1}"/><path class="ct-flag" d="M${x + 2} 624h56v14h-56z" fill="${c2}"/>`;
+    const tree = (x, b, h) => oak(x, b, h, '#3e8a48') + oak(x + 6, b, h * 0.8, '#4e9e56');
+    const cloud = (x, y, w) => `<g transform="translate(${x} ${y})"><ellipse rx="${w}" ry="${w * 0.22}" fill="#fff"/><ellipse cx="${-w * 0.3}" cy="${-w * 0.14}" rx="${w * 0.4}" ry="${w * 0.24}" fill="#fff"/><ellipse cx="${w * 0.25}" cy="${-w * 0.18}" rx="${w * 0.45}" ry="${w * 0.28}" fill="#fff"/></g>`;
+    const pigeon = (x, y, sc, d) => `<g transform="translate(${x} ${y}) scale(${sc})"><g class="tb-bird" style="animation-delay:${d}s;animation-duration:26s"><path class="tb-flap" d="M0 0q9-9 18 0q9-9 18 0" stroke="#7a8490" stroke-width="3.5" fill="none" stroke-linecap="round"/></g></g>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="plSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a78c0"/><stop offset=".35" stop-color="#8cc4ec"/><stop offset=".6" stop-color="#e6f2f8"/></linearGradient>
+    <linearGradient id="plWall" x1="0" x2="1"><stop offset="0" stop-color="#fbf8f0"/><stop offset="1" stop-color="#d8d2c6"/></linearGradient>
+    <linearGradient id="plCol" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e8e2d6"/><stop offset="1" stop-color="#b8b2a6"/></linearGradient>
+    <linearGradient id="plDome" x1="0" x2="1"><stop offset="0" stop-color="#b8e0d0"/><stop offset=".5" stop-color="#7ab8a4"/><stop offset="1" stop-color="#4a8a7a"/></linearGradient>
+    <linearGradient id="plLawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc066"/><stop offset="1" stop-color="#3e8a40"/></linearGradient>
+    <linearGradient id="plSkin" x1="0" x2="1"><stop offset="0" stop-color="#e8b890"/><stop offset="1" stop-color="#9a6a48"/></linearGradient>
+    <linearGradient id="ctShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#plSky)"/>
+  <g class="ks-cloud" opacity=".9">${cloud(260, 170, 150)}${cloud(1250, 120, 190)}${cloud(780, 90, 110)}</g>
+  ${pigeon(1700, 260, 1, -3)}${pigeon(1750, 290, 0.8, -3.5)}${pigeon(1720, 320, 0.9, -2.8)}
+  <path d="M-20 620V560h80v-40h60v40h70v-70h50v70h90v60zM1150 620V540h70v-50h60v50h90v-30h70v30h80v80z" fill="#b8cad8"/>
+  <path d="M380 640V470h840v170z" fill="url(#plWall)"/><path d="M370 470h860v-16h-860z" fill="#e8e2d6"/>
+  ${wins}
+  <path d="M700 380h200v-60h-200z" fill="url(#plWall)"/>
+  ${[0, 1, 2, 3, 4].map(k => `<rect x="${712 + k * 40}" y="330" width="14" height="44" fill="#d0cabe"/>`).join('')}
+  <path d="M690 322Q800 140 910 322z" fill="url(#plDome)"/><path d="M786 236h28l-6-26h-16z" fill="#e8e2d6"/><path d="M800 214v-90" stroke="#d0cabe" stroke-width="6"/><circle cx="800" cy="120" r="9" fill="#e8e2d6"/>
+  <path d="M800 112v-60" stroke="#c8ccd0" stroke-width="3"/><path class="ct-flag" d="M802 52h44v12h-44zM802 76h44v-12h-44z" fill="#3a78c0"/><path class="ct-flag" d="M802 64h44v12h-44z" fill="#fff"/>
+  <path d="M624 440L800 380L976 440z" fill="url(#plWall)"/><path d="M624 440h352v-6h-352z" fill="#c8c2b6"/>
+  ${cols}
+  <path d="M640 620h320v20h-320z" fill="#e6e2da"/>
+  ${steps}
+  <path d="M-20 700Q300 680 560 724H1040Q1300 680 1620 700V1000H-20z" fill="url(#plLawn)"/>
+  <path d="M520 724H1080L1200 1000H400z" fill="#e8e2d6"/><path d="M520 724H1080L1200 1000H400z" fill="url(#ctShade)" opacity=".3"/>
+  ${tree(180, 740, 260)}${tree(1420, 744, 280)}${tree(330, 720, 170)}${tree(1280, 724, 180)}
+  ${flag(470, '#3a8a5a', '#fff')}${flag(1110, '#3a78c0', '#fff')}
+  <g transform="translate(860 712)"><g class="pl-up">${plPerson(0.75, '#2a4a7a', '#2a2a34')}</g></g>
+  <g transform="translate(720 640)"><g class="pl-down">${plPerson(0.68, '#e8e4dc', '#4a4a54')}</g></g>
+  <g transform="translate(300 860)">${plProtester(1, '#d86a4a', 'שוויון', 0)}<g transform="translate(90 12)">${plProtester(1.05, '#4a8ac0', 'צדק', -0.6)}</g><g transform="translate(180 -4)">${plProtester(0.95, '#e0b040', 'חופש', -1.1)}</g></g>
+  <g transform="translate(1220 880)"><g transform="scale(-1 1)">${plReporter(1.1)}</g></g>
+  <g transform="translate(900 900)"><g class="ct-walkL ct-slow">${plPerson(1.15, '#7a5aa0', '#2a2a34')}</g></g>
 </svg>`;
   };
 }
