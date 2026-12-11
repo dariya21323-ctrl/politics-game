@@ -398,3 +398,21 @@ body.summary .play{padding-block:24px}
 .ct-flag{transform-box:fill-box;transform-origin:0 50%;animation:ctFlag 2.4s ease-in-out infinite alternate}
 @keyframes ctFlag{from{transform:skewY(-6deg) scaleX(1)}to{transform:skewY(5deg) scaleX(.9)}}
 @media(prefers-reduced-motion:reduce){.ct-walkL,.ct-walkR,.ct-boat,.ct-bob,.ct-torch,.ct-flag{animation:none}}
+/* ממלכה: שומרים מסיירים, פרשים, עננים, ערפל, חלונות וכוכבים */
+.ks-patrol{animation:ksPatrol 22s ease-in-out infinite}
+.ks-patrol2{animation-duration:26s;animation-delay:-11s;animation-direction:reverse}
+@keyframes ksPatrol{0%{transform:translateX(0) scaleX(1)}46%{transform:translateX(180px) scaleX(1)}50%{transform:translateX(180px) scaleX(-1)}96%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}
+.ks-patrol2{animation-name:ksPatrol2}
+@keyframes ksPatrol2{0%{transform:translateX(0) scaleX(-1)}46%{transform:translateX(-180px) scaleX(-1)}50%{transform:translateX(-180px) scaleX(1)}96%{transform:translateX(0) scaleX(1)}100%{transform:translateX(0) scaleX(-1)}}
+.ks-ride{animation:ksRide 26s linear infinite;animation-delay:-9s}
+@keyframes ksRide{0%{transform:translateX(200px) scaleX(-1);opacity:0}6%{opacity:1}88%{opacity:1}100%{transform:translateX(-1500px) scaleX(-1);opacity:0}}
+.ks-gallop{transform-box:fill-box;transform-origin:50% 0;animation:tbLeg .28s ease-in-out infinite alternate}
+.ks-cloud{animation:ksCloud 90s linear infinite alternate}
+@keyframes ksCloud{from{transform:translateX(-120px)}to{transform:translateX(160px)}}
+.ks-mist{animation:ksMist 14s ease-in-out infinite alternate}
+@keyframes ksMist{from{opacity:.6;transform:translateX(-30px)}to{opacity:1;transform:translateX(30px)}}
+.ks-win{animation:ksWin 5s ease-in-out infinite}
+@keyframes ksWin{0%,100%{opacity:.95}40%{opacity:.55}60%{opacity:.9}}
+.ks-twinkle{animation:ksTwinkle 3.5s ease-in-out infinite}
+@keyframes ksTwinkle{0%,100%{opacity:.25}50%{opacity:.95}}
+@media(prefers-reduced-motion:reduce){.ks-patrol,.ks-ride,.ks-gallop,.ks-cloud,.ks-mist,.ks-win,.ks-twinkle{animation:none}}

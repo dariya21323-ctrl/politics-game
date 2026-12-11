@@ -1,8 +1,8 @@
 // סצנות התקופות: כל סצנה היא ציור SVG שממלא את הרקע של התקופה.
-// סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2) ועיר (3). לשאר התקופות יש בינתיים תמונה זמנית.
+// סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3) וממלכה (4). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -660,6 +660,76 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a' };
   <g transform="translate(0 920)"><g class="ct-boat"><g class="ct-bob"><path d="M-110 0q110 40 220 0q-20-24-30-30h-160q-10 6-30 30z" fill="#c8a058"/><path d="M-110 0q110 40 220 0" stroke="#8a6030" stroke-width="4" fill="none"/>
     <g transform="translate(10 -6)">${ctWalker(0.9, '#e8e0c8', '')}</g><path d="M20 -150l40 190" stroke="#3a2414" stroke-width="4"/></g></g></g>
   ${vgWheat(960, 1010, 40, 110, 170, '#3a3a2a', 'vg-sway')}
+</svg>`;
+  };
+
+  // ---------- ממלכה: לילה עם ירח מלא, כחול וכסף. טירה על צוק עם מגדלים, חלונות מוארים ודגלים.
+  // זז: שומרים מסיירים על החומה, פרשים רוכבים בדרך, עננים וערפל נעים, חלונות מהבהבים, דגלים ----------
+  function ksTower(x, base, w, h, roof) {
+    return `<rect x="${x - w / 2}" y="${base - h}" width="${w}" height="${h}" fill="url(#ksStone)"/>
+      <path d="M${x - w / 2 - 8} ${base - h}L${x} ${base - h - roof}L${x + w / 2 + 8} ${base - h}z" fill="url(#ksRoof)"/>
+      <rect class="ks-win" x="${x - 6}" y="${base - h + 26}" width="12" height="20" rx="6" fill="#ffcf70"/>
+      <path d="M${x} ${base - h - roof}v-34" stroke="#0a0f1c" stroke-width="3"/><path class="ct-flag" d="M${x + 2} ${base - h - roof - 34}h30l-8 8l8 8h-30z" fill="#b8323a"/>`;
+  }
+  function ksGuard(s) {
+    return `<g transform="scale(${s})" fill="url(#ksBody)"><g class="tb-step"><path d="M-5 -44l-5 44h7l5-44z"/></g><g class="tb-step tb-alt"><path d="M0 -44l5 44h7l-5-44z"/></g>
+      <path d="M-12 -92q12-6 24 0l5 50h-34z"/><circle cx="0" cy="-102" r="10"/><path d="M-10 -108q10-12 20 0z" fill="#8aa0c0"/><path d="M14 -150v150" stroke="#0a0f1c" stroke-width="3"/><path d="M14 -150l-5 12h10z" fill="#c8d4e4"/></g>`;
+  }
+  function ksRider(s, cape) {
+    return `<g transform="scale(${s})"><g fill="url(#ksBody)">
+      <path d="M-60 -70q40-16 84-4q14-22 30-30l14 4l-6 18q-10 4-14 18q-4 20-20 26q-40 8-80 0q-14-8-8-32z"/>
+      <g class="ks-gallop"><path d="M-50 -40l-10 40h8l12-40z"/></g><g class="ks-gallop tb-alt"><path d="M-30 -40l6 40h8l-4-40z"/></g>
+      <g class="ks-gallop tb-alt"><path d="M10 -40l-6 40h8l8-40z"/></g><g class="ks-gallop"><path d="M26 -42l12 42h8l-10-42z"/></g>
+      <path d="M-62 -66q-26 4-34 30q16-14 34-18z"/>
+      <path d="M-24 -76l-6 -52h22l4 52z"/><circle cx="-18" cy="-140" r="11"/></g>
+      <path d="M-30 -128q-30 20-36 56l20-4q4-30 18-44z" fill="${cape}"/>
+      <path d="M0 -150l90 -70" stroke="#0a0f1c" stroke-width="3"/><path d="M90 -220l-18 4l6 10z" fill="#c8d4e4"/></g>`;
+  }
+
+  SCENES[4] = () => {
+    seed = 97;
+    let stars = '';
+    for (let i = 0; i < 90; i++) stars += `<circle class="${i % 5 ? '' : 'ks-twinkle'}" style="animation-delay:${(-rnd() * 4).toFixed(1)}s" cx="${rnd() * 1600}" cy="${rnd() * 420}" r="${0.6 + rnd() * 1.4}" fill="#fff" opacity="${0.25 + rnd() * 0.6}"/>`;
+    const ridge = (y, amp, fill, step) => { let d = `M-20 ${y}`; for (let x = 0; x <= 1660; x += step) { const pk = y - amp * (0.35 + rnd() * 0.65); d += `L${x - step * (0.3 + rnd() * 0.4)} ${pk}L${x} ${y - amp * rnd() * 0.25}`; } return `<path d="${d}V1000H-20z" fill="${fill}"/>`; };
+    const wallTop = (x0, x1, y) => { let d = `M${x0} ${y + 90}V${y}`; for (let x = x0; x < x1; x += 24) d += `h12v-12h12v12`; return `<path d="${d}V${y + 90}z" fill="url(#ksStone)"/>`; };
+    let wins = '';
+    for (let k = 0; k < 14; k++) wins += `<rect class="${k % 3 ? '' : 'ks-win'}" style="animation-delay:${-k * 0.7}s" x="${560 + k * 36 + (k % 2) * 8}" y="${506 + (k % 3) * 14}" width="8" height="12" fill="#ffcf70" opacity="${0.6 + (k % 4) * 0.1}"/>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ksSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1430"/><stop offset=".45" stop-color="#1e3466"/><stop offset=".65" stop-color="#3a5a8a"/></linearGradient>
+    <radialGradient id="ksMoonGlow" cx="1150" cy="200" r="360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e8f0ff" stop-opacity=".55"/><stop offset=".25" stop-color="#a8c0e8" stop-opacity=".2"/><stop offset="1" stop-color="#a8c0e8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ksStone" x1="0" x2="1"><stop offset="0" stop-color="#1a2440"/><stop offset=".7" stop-color="#2e3e62"/><stop offset="1" stop-color="#6a82aa"/></linearGradient>
+    <linearGradient id="ksRoof" x1="0" x2="1"><stop offset="0" stop-color="#141a30"/><stop offset="1" stop-color="#4a5a82"/></linearGradient>
+    <linearGradient id="ksCliff" x1="0" x2="1"><stop offset="0" stop-color="#0c1426"/><stop offset=".7" stop-color="#18243e"/><stop offset="1" stop-color="#3a5078"/></linearGradient>
+    <linearGradient id="ksBody" x1="0" x2="1"><stop offset=".55" stop-color="#070b16"/><stop offset="1" stop-color="#4a6a9a"/></linearGradient>
+    <linearGradient id="ksFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8d8f0" stop-opacity="0"/><stop offset=".5" stop-color="#c8d8f0" stop-opacity=".22"/><stop offset="1" stop-color="#c8d8f0" stop-opacity="0"/></linearGradient>
+    <filter id="ksBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#ksSky)"/>
+  ${stars}
+  <rect width="1600" height="1000" fill="url(#ksMoonGlow)"/>
+  <circle cx="1150" cy="200" r="70" fill="#eef3ff"/><circle cx="1128" cy="186" r="14" fill="#d4ddef"/><circle cx="1172" cy="222" r="9" fill="#d4ddef"/>
+  <g filter="url(#ksBlur)" opacity=".55"><g class="ks-cloud"><ellipse cx="300" cy="230" rx="200" ry="26" fill="#8aa0c8"/><ellipse cx="1300" cy="320" rx="240" ry="22" fill="#8aa0c8"/></g></g>
+  ${ridge(640, 200, '#16223e', 160)}
+  <rect y="520" width="1600" height="200" fill="url(#ksFog)"/>
+  ${ridge(700, 120, '#111a32', 120)}
+  <path d="M420 1000L470 640Q520 590 600 580H1020Q1100 590 1140 650L1200 1000z" fill="url(#ksCliff)"/>
+  ${wallTop(540, 1070, 520)}
+  ${wins}
+  <g transform="translate(560 520)"><g class="ks-patrol">${ksGuard(0.8)}</g></g>
+  <g transform="translate(1020 520)"><g class="ks-patrol ks-patrol2">${ksGuard(0.8)}</g></g>
+  ${ksTower(560, 610, 64, 180, 70)}${ksTower(1050, 610, 64, 190, 74)}
+  ${ksTower(680, 520, 56, 150, 60)}${ksTower(930, 520, 56, 160, 64)}
+  ${ksTower(805, 520, 110, 260, 110)}
+  <path d="M780 610V570q25-28 50 0v40z" fill="#ffcf70" opacity=".75"/>
+  <rect y="700" width="1600" height="160" fill="url(#ksFog)" class="ks-mist"/>
+  <path d="M-20 820Q400 800 800 812T1620 808V1000H-20z" fill="#0c1426"/>
+  <path d="M-20 850Q500 830 800 842T1620 838" stroke="#3a4e74" stroke-width="30" fill="none"/>
+  <g transform="translate(1400 852)"><g class="ks-ride">${ksRider(0.9, '#8a1e2a')}<g transform="translate(170 10)">${ksRider(0.85, '#2a4a8a')}</g></g></g>
+  <path d="M200 850v-60" stroke="#0a0f1c" stroke-width="5"/><path class="ct-torch" d="M200 790q-8-10 0-24q8 14 0 24z" fill="#ffb84a"/><circle cx="200" cy="778" r="30" fill="url(#ctTorchGlow)"/>
+  <path d="M-20 920Q400 890 800 905T1620 900V1000H-20z" fill="#060a14"/>
+  ${rock(120, 960, 360, '#04070e')}${rock(1500, 965, 400, '#04070e')}
+  <radialGradient id="ctTorchGlow"><stop offset="0" stop-color="#ffc060" stop-opacity=".5"/><stop offset="1" stop-color="#ffc060" stop-opacity="0"/></radialGradient>
 </svg>`;
   };
 }
