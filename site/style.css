@@ -350,3 +350,5 @@ body.summary .play{padding-block:24px}
 .tb-walk{animation:tbWalk 46s linear infinite}
 @keyframes tbWalk{0%{transform:translateX(150px);opacity:0}6%{opacity:1}78%{transform:translateX(-120px);opacity:1}86%,100%{transform:translateX(-140px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.tb-run,.tb-leg,.tb-step,.tb-walk{animation:none}}
+/* המעבר בין סצנות: נמס אל צבע השמיים של הסצנה הבאה, בלי פס שחור */
+.seam{background:linear-gradient(color-mix(in srgb,var(--sc,#020403) 0%,transparent),color-mix(in srgb,var(--sc,#020403) 70%,transparent) 40%,var(--sc,#020403) 60%,color-mix(in srgb,var(--sc,#020403) 0%,transparent))}
