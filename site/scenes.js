@@ -1,8 +1,8 @@
 // סצנות התקופות: כל סצנה היא ציור SVG שממלא את הרקע של התקופה.
-// סצנות מלאות: מצב הטבע (0), שבט (1) וכפר (2). לשאר התקופות יש בינתיים תמונה זמנית.
+// סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2) ועיר (3). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -593,6 +593,73 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8' };
   <g transform="translate(1120 800)"><g transform="scale(-1 1)">${vgReaper(1.45)}</g></g>
   ${vgWheat(760, 900, 220, 50, 80, '#b8862e', 'vg-sway vg-sway2')}
   ${vgWheat(900, 1010, 90, 120, 190, '#8a5e1e', 'vg-sway')}
+</svg>`;
+  };
+
+  // ---------- עיר (3,500 לפנה״ס): שקיעה ורודה־זהובה. חומה עם מגדלים ושער, זיגורת, שוק, ותעלה עם סירת קנים.
+  // זז: אנשים הולכים לעבודה דרך השער, חמור עם משא, סירה בתעלה, לפידים, דגל על המקדש ----------
+  function ctWalker(s, robe, load) {
+    const l = load === 'basket' ? `<path d="M-16 -150h32l-4 16h-24z" fill="#9a6a38"/>` : load === 'jar' ? `<path d="M-12 -150q12-16 24 0q4 10-4 12h-16q-8-2-4-12z" fill="#c07a40"/>` : load === 'tool' ? `<path d="M14 -100l20 -60" stroke="#3a2414" stroke-width="4"/><path d="M26 -166l16 4l-4 8z" fill="#8a8a8a"/>` : '';
+    return `<g transform="scale(${s})"><g fill="url(#ctBody)"><g class="tb-step"><path d="M-6 -56l-6 56h8l6-56z"/></g><g class="tb-step tb-alt"><path d="M0 -56l6 56h8l-6-56z"/></g><circle cx="0" cy="-132" r="12"/></g>
+      <path d="M-15 -120q15-8 30 0l8 66h-46z" fill="${robe}"/><path d="M-15 -120q15-8 30 0l8 66h-46z" fill="url(#ctShade)"/>${l}</g>`;
+  }
+  function ctDonkey(s) {
+    return `<g transform="scale(${s})"><g fill="#6a5a50"><path d="M-40 -40q30-12 60-2l14-20l8 2l-4 22q8 6 4 14l-14-2q-30 10-64 4z"/><path d="M30 -62l-2-14l5 1M36 -60l2-14l4 2"/>
+      <g class="vg-gleg"><path d="M-32 -26l-3 26h5l4-26z"/></g><g class="vg-gleg tb-alt"><path d="M10 -26l3 26h5l-2-26z"/></g></g>
+      <path d="M-30 -54h44v22h-44z" fill="#a87a48"/><path d="M-26 -70h36v18h-36z" fill="#c8a070"/></g>`;
+  }
+
+  SCENES[3] = () => {
+    seed = 71;
+    // החומה: שיניים למעלה, מגדלים ושער באמצע
+    const wall = (x0, x1, top, base) => { let d = `M${x0} ${base}V${top}`; for (let x = x0; x < x1; x += 28) d += `h14v-12h14v12`; return `<path d="${d}V${base}z" fill="url(#ctWall)"/>`; };
+    const tower = (x, top, base, w) => `${wall(x - w / 2, x + w / 2, top, base)}<rect x="${x - 6}" y="${top + 30}" width="12" height="22" rx="6" fill="#2a1410"/>`;
+    let houses = '';
+    for (let k = 0; k < 26; k++) { const x = 150 + k * 50 + rnd() * 20, h = 40 + rnd() * 50, w = 44 + rnd() * 24; houses += `<rect x="${x}" y="${600 - h}" width="${w}" height="${h + 20}" fill="url(#ctHouse)"/><rect x="${x + w * 0.6}" y="${600 - h * 0.6}" width="8" height="10" fill="#3a1c14"/>`; }
+    const torch = (x, y) => `<path d="M${x} ${y}v-16" stroke="#3a2414" stroke-width="4"/><path class="ct-torch" d="M${x} ${y - 16}q-8-10 0-24q8 14 0 24z" fill="#ffb84a"/><circle cx="${x}" cy="${y - 26}" r="22" fill="url(#ctTorchGlow)"/>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ctSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a5a"/><stop offset=".25" stop-color="#7a4a7a"/><stop offset=".42" stop-color="#d0708a"/><stop offset=".55" stop-color="#f2a860"/></linearGradient>
+    <radialGradient id="ctSun" cx="360" cy="560" r="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff0c0"/><stop offset=".1" stop-color="#ffc870" stop-opacity=".9"/><stop offset=".45" stop-color="#f08a50" stop-opacity=".25"/><stop offset="1" stop-color="#f08a50" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ctWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d89a60"/><stop offset="1" stop-color="#8a5030"/></linearGradient>
+    <linearGradient id="ctHouse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d49058"/><stop offset="1" stop-color="#7a4a3a"/></linearGradient>
+    <linearGradient id="ctZig" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8a868"/><stop offset=".5" stop-color="#b8703e"/><stop offset="1" stop-color="#6a3a30"/></linearGradient>
+    <linearGradient id="ctBody" x1="0" x2="1"><stop offset="0" stop-color="#c07040"/><stop offset=".6" stop-color="#3a2014"/></linearGradient>
+    <linearGradient id="ctShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="ctCanal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a0a0"/><stop offset="1" stop-color="#4a3a6a"/></linearGradient>
+    <radialGradient id="ctTorchGlow"><stop offset="0" stop-color="#ffc060" stop-opacity=".5"/><stop offset="1" stop-color="#ffc060" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#ctSky)"/>
+  <rect width="1600" height="1000" fill="url(#ctSun)" class="glow"/>
+  <circle cx="360" cy="560" r="56" fill="#fff2cc"/>
+  <path d="M-20 600Q400 590 800 596T1620 592V1000H-20z" fill="#b87850"/>
+  ${vgPalm(90, 600, 150)}${vgPalm(1510, 604, 170)}
+  ${houses}
+  <g transform="translate(800 0)">
+    <path d="M-240 600V520h480v80z" fill="url(#ctZig)"/><path d="M-170 520V450h340v70z" fill="url(#ctZig)"/><path d="M-100 450V390h200v60z" fill="url(#ctZig)"/>
+    <path d="M-30 600L-22 390h44L30 600z" fill="#e8b078" opacity=".6"/>
+    <path d="M-60 390V340h120v50z" fill="#f0e0c0"/><path d="M-60 340h120l-10 -14h-100z" fill="#c09060"/><rect x="-14" y="356" width="28" height="34" fill="#4a2a1a"/>
+    <path d="M40 326v-60" stroke="#3a2414" stroke-width="4"/><path class="ct-flag" d="M42 266h46l-10 12l10 12h-46z" fill="#3a6ab0"/>
+  </g>
+  ${wall(100, 700, 610, 720)}${wall(900, 1500, 610, 720)}
+  ${tower(140, 570, 720, 90)}${tower(450, 570, 720, 90)}${tower(1150, 570, 720, 90)}${tower(1460, 570, 720, 90)}
+  ${tower(700, 560, 720, 100)}${tower(900, 560, 720, 100)}
+  <path d="M700 720V580h200v140z" fill="url(#ctWall)"/><path d="M752 720V640q48-50 96 0v80z" fill="#2a1410"/>
+  ${torch(700, 556)}${torch(900, 556)}${torch(140, 566)}${torch(1460, 566)}
+  <path d="M-20 720H1620V860H-20z" fill="#c08458"/>
+  <path d="M-20 720H1620V740H-20z" fill="#000" opacity=".18"/>
+  <g transform="translate(330 770)"><path d="M-70 0v-70M70 0v-70" stroke="#4a2c18" stroke-width="5"/><path d="M-84 -74h168l-14 24h-140z" fill="#3a7a8a"/><path d="M-60 0h120v-22h-120z" fill="#8a5a30"/><circle cx="-36" cy="-30" r="9" fill="#e0a040"/><circle cx="-14" cy="-30" r="9" fill="#d07030"/><circle cx="20" cy="-30" r="9" fill="#8a3a5a"/></g>
+  <g transform="translate(1270 774)"><path d="M-70 0v-70M70 0v-70" stroke="#4a2c18" stroke-width="5"/><path d="M-84 -74h168l-14 24h-140z" fill="#a84a3a"/><path d="M-60 0h120v-22h-120z" fill="#8a5a30"/><path d="M-40 -22q10-26 20 0zM0 -22q10-30 20 0z" fill="#d8c8a0"/></g>
+  <g transform="translate(800 800)"><g class="ct-walkL">${ctWalker(1, '#e8e0c8', 'basket')}</g></g>
+  <g transform="translate(760 812)"><g class="ct-walkR">${ctWalker(1.05, '#3a6ab0', 'tool')}</g></g>
+  <g transform="translate(840 808)"><g class="ct-walkR ct-slow">${ctWalker(0.95, '#a84a3a', 'jar')}</g></g>
+  <g transform="translate(820 820)"><g class="ct-walkL ct-slow2">${ctDonkey(1.2)}<g transform="translate(70 0)">${ctWalker(1.05, '#6a7a4a', '')}</g></g></g>
+  <path d="M-20 860H1620V1000H-20z" fill="url(#ctCanal)"/>
+  <path d="M-20 860H1620" stroke="#7a4a30" stroke-width="8"/>
+  <g opacity=".5">${Array.from({ length: 12 }, (_, k) => `<path class="tb-shim" style="animation-delay:${-k * 0.4}s" d="M${100 + k * 130 + (k % 3) * 20} ${890 + (k % 4) * 26}h${40 + (k % 3) * 20}" stroke="#fff0e0" stroke-width="2" stroke-linecap="round"/>`).join('')}</g>
+  <g transform="translate(0 920)"><g class="ct-boat"><g class="ct-bob"><path d="M-110 0q110 40 220 0q-20-24-30-30h-160q-10 6-30 30z" fill="#c8a058"/><path d="M-110 0q110 40 220 0" stroke="#8a6030" stroke-width="4" fill="none"/>
+    <g transform="translate(10 -6)">${ctWalker(0.9, '#e8e0c8', '')}</g><path d="M20 -150l40 190" stroke="#3a2414" stroke-width="4"/></g></g></g>
+  ${vgWheat(960, 1010, 40, 110, 170, '#3a3a2a', 'vg-sway')}
 </svg>`;
   };
 }

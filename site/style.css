@@ -383,3 +383,18 @@ body.summary .play{padding-block:24px}
 @keyframes vgClimb{0%,15%{transform:translateY(0)}45%,65%{transform:translateY(-62px)}95%,100%{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.vg-sway,.vg-palm,.vg-sickle,.vg-walk,.vg-herd,.vg-gleg,.vg-climb{animation:none}}
 .seam{background:linear-gradient(color-mix(in srgb,var(--sc,#020403) 0%,transparent),color-mix(in srgb,var(--sc,#020403) 75%,transparent) 30%,var(--sc,#020403) 43%,color-mix(in srgb,var(--sc,#020403) 0%,transparent))}
+/* עיר: אנשים הולכים דרך השער, סירה בתעלה, לפידים, דגל */
+.ct-walkL{animation:ctWalkL 30s linear infinite}
+.ct-walkR{animation:ctWalkR 34s linear infinite}
+.ct-slow{animation-duration:42s;animation-delay:-14s}
+.ct-slow2{animation-duration:48s;animation-delay:-20s}
+@keyframes ctWalkL{0%{transform:translateX(0);opacity:0}6%{opacity:1}88%{opacity:1}100%{transform:translateX(-820px);opacity:0}}
+@keyframes ctWalkR{0%{transform:translateX(0) scaleX(-1);opacity:0}6%{opacity:1}88%{opacity:1}100%{transform:translateX(820px) scaleX(-1);opacity:0}}
+.ct-boat{animation:ctBoat 70s linear infinite;animation-delay:-28s}
+@keyframes ctBoat{from{transform:translateX(-200px)}to{transform:translateX(1800px)}}
+.ct-bob{animation:ctBob 3s ease-in-out infinite alternate}
+@keyframes ctBob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(4px) rotate(1deg)}}
+.ct-torch{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 1.4s ease-in-out infinite}
+.ct-flag{transform-box:fill-box;transform-origin:0 50%;animation:ctFlag 2.4s ease-in-out infinite alternate}
+@keyframes ctFlag{from{transform:skewY(-6deg) scaleX(1)}to{transform:skewY(5deg) scaleX(.9)}}
+@media(prefers-reduced-motion:reduce){.ct-walkL,.ct-walkR,.ct-boat,.ct-bob,.ct-torch,.ct-flag{animation:none}}
