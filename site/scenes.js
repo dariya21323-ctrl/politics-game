@@ -1,5 +1,5 @@
 // סצנות התקופות: כל סצנה היא ציור SVG שממלא את הרקע של התקופה.
-// יש סצנות למצב הטבע (0), לשבט (1) ולכפר (2). לשאר התקופות נשאר צבע בלבד.
+// סצנות מלאות: מצב הטבע (0) ושבט (1). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
@@ -389,6 +389,102 @@ window.SCENES = {};
   <text x="800" y="930" text-anchor="middle" font-family="Assistant, sans-serif" font-size="22" fill="#ffffff" opacity=".35">תמונה זמנית</text>
 </svg>`;
   }
+
+  // ---------- שבט (9,000 לפנה״ס), בסגנון היער: דמדומים, אוהלי עור מוארים מבפנים, מדורה גדולה,
+  // ודמויות שזזות: ילדים רצים, כלב, צייד חוזר עם שלל, עשן עולה ----------
+  function tbTipi(x, base, h, lit) {
+    const w = h * 0.78;
+    return `<g transform="translate(${x} ${base})">
+      <path d="M${-w / 2} 0L0 ${-h}L${w / 2} 0z" fill="url(#tbHide)"/>
+      <path d="M${-w / 2} 0L0 ${-h}L${-w * 0.08} 0z" fill="#000" opacity=".28"/>
+      <path d="M${-w * 0.05} ${-h * 0.98}l${-w * 0.12} ${-h * 0.16}M${w * 0.04} ${-h * 0.98}l${w * 0.12} ${-h * 0.17}M0 ${-h}v${-h * 0.15}" stroke="#1a0f08" stroke-width="${h * 0.025}" stroke-linecap="round"/>
+      ${lit ? `<path d="M${-w * 0.1} 0Q0 ${-h * 0.36} ${w * 0.1} 0z" fill="url(#tbDoor)"/>` : `<path d="M${-w * 0.09} 0Q0 ${-h * 0.32} ${w * 0.09} 0z" fill="#0b0604"/>`}
+      <path d="M${-w * 0.36} ${-h * 0.28}q${w * 0.1} ${-h * 0.06} ${w * 0.2} 0M${w * 0.16} ${-h * 0.4}q${w * 0.1} ${-h * 0.06} ${w * 0.2} 0" stroke="#e8a060" stroke-opacity=".25" stroke-width="${h * 0.02}" fill="none"/>
+    </g>`;
+  }
+  // ילד רץ (פונה ימינה). הרגליים והידיים מתנדנדות
+  function tbKid(s) {
+    return `<g transform="scale(${s})" fill="url(#rimT)">
+      <g class="tb-leg"><path d="M-3 -30l-3 30h7l2-30z"/></g><g class="tb-leg tb-alt"><path d="M-1 -30l3 30h7l-3-30z"/></g>
+      <path d="M-9 -58q9-6 18 0l3 30h-24z"/><circle cx="2" cy="-68" r="9"/>
+      <g class="tb-leg tb-alt"><path d="M-6 -54l-10 20l5 3l10-19z"/></g><g class="tb-leg"><path d="M6 -54l12 18l-5 4l-11-17z"/></g>
+    </g>`;
+  }
+  function tbDog(s) {
+    return `<g transform="scale(${s})" fill="url(#rimT)">
+      <path d="M-30 -30q20-8 44-2l10-12l6 2l-2 12q6 4 4 10l-12 0l-4 4q-20 6-42 2l-10 8l-2-4l8-8z"/>
+      <g class="tb-leg"><path d="M-24 -20l-4 20h5l5-20z"/></g><g class="tb-leg tb-alt"><path d="M8 -20l4 20h5l-3-20z"/></g>
+    </g>`;
+  }
+  // צייד הולך שמאלה, עם חנית ושלל על הכתף
+  function tbHunter(s) {
+    return `<g transform="scale(${-s} ${s})" fill="url(#rimT)">
+      <g class="tb-step"><path d="M-6 -60l-8 60h9l7-60z"/></g><g class="tb-step tb-alt"><path d="M0 -60l6 60h9l-7-60z"/></g>
+      <path d="M-16 -112q16-10 32 0l4 54h-40z"/><circle cx="2" cy="-126" r="13"/>
+      <path d="M-30 -150l70 150" stroke="#140b06" stroke-width="4"/>
+      <path d="M-22 -118q-20-14-6-30q18-6 34 8q4 10-6 18z" fill="#2a1a10"/>
+    </g>`;
+  }
+  const TB_SITTERS = (FX, FY) => `${sitter(FX - 170, FY + 6, 1, 1)}${sitter(FX + 175, FY + 8, 1.05, -1)}${sitter(FX - 95, FY + 40, 1.15, 1)}`;
+
+  SCENES[1] = () => {
+    seed = 31;
+    let stars = '';
+    for (let i = 0; i < 40; i++) stars += `<circle cx="${rnd() * 1600}" cy="${rnd() * 180}" r="${0.6 + rnd() * 1.1}" fill="#fff" opacity="${0.15 + rnd() * 0.45}"/>`;
+    const FX = 800, FY = 752;
+    const ridge = (y, amp, fill, step) => { let d = `M-20 ${y}`; for (let x = 0; x <= 1660; x += step) { const pk = y - amp * (0.35 + rnd() * 0.65); d += `L${x - step * (0.3 + rnd() * 0.4)} ${pk}L${x} ${y - amp * rnd() * 0.25}`; } return `<path d="${d}V1000H-20z" fill="${fill}"/>`; };
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="tbSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070a16"/><stop offset=".25" stop-color="#1c1836"/><stop offset=".4" stop-color="#4a2a4a"/><stop offset=".5" stop-color="#a24e36"/><stop offset=".58" stop-color="#e3954a"/>
+    </linearGradient>
+    <linearGradient id="tbFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0704a" stop-opacity="0"/><stop offset=".5" stop-color="#c0704a" stop-opacity=".22"/><stop offset="1" stop-color="#c0704a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="tbGlow" cx="${FX}" cy="${FY}" r="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".55"/><stop offset=".35" stop-color="#d4541c" stop-opacity=".2"/><stop offset="1" stop-color="#d4541c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tbHide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1810"/><stop offset=".6" stop-color="#4a2c18"/><stop offset="1" stop-color="#7a4422"/></linearGradient>
+    <radialGradient id="tbDoor" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#ffd38a"/><stop offset=".6" stop-color="#e07a2a"/><stop offset="1" stop-color="#7a2a10"/></radialGradient>
+    <filter id="tbBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <linearGradient id="rimT" x1="0" x2="1"><stop offset=".5" stop-color="#07080b"/><stop offset="1" stop-color="#9a4a1e"/></linearGradient>
+    <linearGradient id="leaf" x1="0" x2="1"><stop offset=".4" stop-color="#0a0d0b"/><stop offset="1" stop-color="#5a3418"/></linearGradient>
+    <linearGradient id="rim" x1="0" x2="1"><stop offset=".45" stop-color="#06080b"/><stop offset="1" stop-color="#a8501f"/></linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff8a2a"/><stop offset="1" stop-color="#c2361a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#tbSky)"/>
+  ${stars}
+  <path d="M1250 120a26 26 0 1 0 22 40a22 22 0 1 1 -22 -40z" fill="#f2e6c8" opacity=".7"/>
+  ${ridge(560, 170, '#3a2638', 140)}
+  <rect y="460" width="1600" height="200" fill="url(#tbFog)"/>
+  ${ridge(630, 110, '#24172a', 110)}
+  <g>${forest(26, 660, 200, 300, '#14101a', [420, 1180])}</g>
+  <rect y="560" width="1600" height="160" fill="url(#tbFog)" opacity=".8"/>
+  <path d="M-20 700Q400 680 800 690T1620 696V1000H-20z" fill="#120c0c"/>
+  <g>${forest(10, 770, 300, 420, '#0a0809', [180, 1420])}</g>
+  <rect width="1600" height="1000" fill="url(#tbGlow)" class="glow"/>
+  ${tbTipi(640, 712, 130, false)}${tbTipi(980, 708, 140, true)}${tbTipi(490, 738, 210, true)}${tbTipi(1110, 734, 230, true)}
+  <g filter="url(#tbBlur)"><path class="smoke" d="M1120 512q-40-40 -10-90q-40-40 0-100q50 40 30 100q40 50 -20 90z" fill="#b8a4a0" opacity=".16"/>
+  <path class="smoke" style="animation-delay:-3s" d="M490 534q-36-36 -8-80q-36-36 0-90q46 36 26 90q36 46 -18 80z" fill="#b8a4a0" opacity=".14"/>
+  <path class="smoke" style="animation-delay:-5s" d="M980 570q-26-30 -6-60q-26-26 0-64q34 26 18 64q26 34 -12 60z" fill="#b8a4a0" opacity=".12"/></g>
+  <g transform="translate(1290 740)"><path d="M0 0v-90M70 0v-90M-6 -84h82" stroke="#1a0f08" stroke-width="6"/><path d="M6 -80h56l-6 50h-44z" fill="#5a3420" opacity=".9"/></g>
+  <path d="M560 744l40 -120M572 744l20 -118" stroke="#1a0f08" stroke-width="4"/>
+  <ellipse cx="${FX}" cy="${FY + 4}" rx="260" ry="40" fill="#ff8a3a" opacity=".14"/>
+  ${bush(FX - 380, FY - 2, 1.1, 1)}${bush(FX + 390, FY - 4, 1.2, -1)}
+  
+  ${TB_SITTERS(FX, FY)}
+  <g class="fire" transform="translate(${FX} ${FY}) scale(1.35)">
+    <path d="M-46 4l88-18M-40-14l84 16" stroke="#2a1a10" stroke-width="10" stroke-linecap="round"/>
+    <path class="f1" d="M0 0C-34-4-30-40-12-62C-14-40 0-36 2-56C10-38 28-30 22-12C18 0 10 2 0 0z" fill="url(#flame)"/>
+    <path class="f2" d="M-4 0C-22-6-18-28-6-40C-4-26 6-24 8-34C16-20 18-8 10-2z" fill="#ffe3a0"/>
+    <circle class="e1" cx="6" cy="-70" r="2" fill="#ffb15c"/><circle class="e2" cx="-10" cy="-60" r="1.6" fill="#ffb15c"/><circle class="e3" cx="14" cy="-54" r="1.4" fill="#ffd27a"/>
+  </g>
+  <g transform="translate(1010 786)"><g class="tb-walk">${tbHunter(1.25)}</g></g>
+  <g transform="translate(560 838)"><g class="tb-run">${tbKid(1.7)}</g></g>
+  <g transform="translate(600 852)"><g class="tb-run tb-run2">${tbKid(1.45)}</g></g>
+  <g transform="translate(520 856)"><g class="tb-run tb-run3">${tbDog(1.5)}</g></g>
+  <path d="M-20 860Q500 830 800 850T1620 845V1000H-20z" fill="#050303"/>
+  <g>${forest(4, 1010, 700, 900, '#030202', null, -240, 380)}${forest(4, 1010, 700, 900, '#030202', null, 1220, 1840)}</g>
+  ${fern(FX - 520, 900, 1.5, 1, -10)}${fern(FX + 520, 900, 1.5, -1, 10)}
+  ${tuft(FX - 260, 880, 2.1, 1)}${tuft(FX + 270, 885, 2.2, -1)}${tuft(FX - 30, 905, 1.7, 1)}${tuft(FX + 600, 872, 2.3, -1)}${tuft(FX - 620, 874, 2.3, 1)}
+</svg>`;
+  };
 }
 
 // ---------- מסך הפתיחה: קולאז' של שלטונות וקהילות ----------

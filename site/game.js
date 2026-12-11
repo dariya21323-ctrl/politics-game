@@ -238,7 +238,7 @@ function showResult(T, from, to, key) {
   $('rank').textContent = T.n; $('rank').className = 'rank tc-' + key;
   $('pts').textContent = `+${T.p} נקודות`;
   $('moved').textContent = T.f > 0 ? `התקדמת מ־${fmtYear(yearAt(from))} ל־${fmtYear(yearAt(to))}` : 'נשארת במקום';
-  const failedMain = T.f === 0 && !isBackup, last = slotIdx === slots.length - 1;
+  const failedMain = T.f === 0 && !isBackup && !!slots[slotIdx].backup, last = slotIdx === slots.length - 1;
   $('next').textContent = last && !failedMain ? 'לסיכום' : 'לשאלה הבאה';   // גם כשעוברים לשאלת גיבוי רשום "לשאלה הבאה"
   $('next').classList.toggle('fail', T.f === 0);   // לא הצלחת: כפתור אפור
   $('next').onclick = () => {
@@ -361,6 +361,6 @@ $('start').addEventListener('click', () => {
   setPos(0, true);                       // יורדים מהקולאז' אל מצב הטבע
   setTimeout(startQuestion, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1700);
 });
-fetch('questions.sample.json').then(r => r.json()).then(d => { slots = d.slots; renderPips(); drawStrata(); showYear(0); $('step').textContent = ''; })
+fetch('questions.json').then(r => r.json()).then(d => { slots = d.slots; renderPips(); drawStrata(); showYear(0); $('step').textContent = ''; })
   .catch(() => { $('qText').textContent = 'לא הצלחתי לטעון את השאלות.'; });
 }

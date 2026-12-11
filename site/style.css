@@ -337,3 +337,16 @@ body.summary .meter,body.summary .top{opacity:0;pointer-events:none}
 #qCard:not([hidden]) ~ .dock[hidden]{display:block;visibility:hidden}   /* שומר מקום, כדי שהשאלה לא תקפוץ כשהתיבה מופיעה */
 body.summary .play{padding-block:24px}
 @media(max-width:700px){.play{padding-block:92px 40px;gap:12px}.top h1{font-size:28px}}
+
+/* שבט: דמויות שזזות */
+.tb-run{transform-box:fill-box;transform-origin:50% 50%;animation:tbRun 16s linear infinite}
+.tb-run2{animation-duration:19s;animation-delay:-6s}
+.tb-run3{animation-duration:16s;animation-delay:-1.2s}
+@keyframes tbRun{0%{transform:translateX(0) scaleX(1)}47%{transform:translateX(480px) scaleX(1)}50%{transform:translateX(480px) scaleX(-1)}97%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}
+.tb-leg{transform-box:fill-box;transform-origin:50% 0;animation:tbLeg .32s ease-in-out infinite alternate}
+.tb-step{transform-box:fill-box;transform-origin:50% 0;animation:tbLeg .7s ease-in-out infinite alternate}
+.tb-alt{animation-direction:alternate-reverse}
+@keyframes tbLeg{from{transform:rotate(26deg)}to{transform:rotate(-26deg)}}
+.tb-walk{animation:tbWalk 46s linear infinite}
+@keyframes tbWalk{0%{transform:translateX(150px);opacity:0}6%{opacity:1}78%{transform:translateX(-120px);opacity:1}86%,100%{transform:translateX(-140px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tb-run,.tb-leg,.tb-step,.tb-walk{animation:none}}
