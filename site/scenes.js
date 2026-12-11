@@ -2,7 +2,7 @@
 // סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3), ממלכה (4), דיקטטורה (5) ופרלמנט (6). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0', 7: '#142250' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -862,6 +862,109 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: 
   <g transform="translate(900 900)"><g class="ct-walkL ct-slow">${plPerson(1.15, '#7a5aa0', '#2a2a34')}</g></g>
 </svg>`;
   };
+
+  // ---------- ראש ממשלה: בירה מודרנית בשעה הכחולה (אחרי השקיעה). בניין ממשלה מזכוכית מואר, מגדלים ברקע,
+  // דגלים של מדינות מומצאות (דיפלומטיה). זז: ראש הממשלה נואם ליד דוכן, עיתונאים מצלמים, שיירה עם אורות כחולים,
+  // מסוק, אור אדום מהבהב על מגדל התקשורת, חלונות ----------
+  function pmSuit(s, suit, tie) {
+    return `<g transform="scale(${s})"><path d="M-7 -54l-3 54h8l3-54zM1 -54l3 54h8l-3-54z" fill="${suit}"/>
+      <path d="M-15 -110q15-8 30 0l3 58h-36z" fill="${suit}"/><path d="M-4 -112l4 22l4-22z" fill="#f4f1ea"/><path d="M-1.5 -108l1.5 16l1.5-16z" fill="${tie}"/>
+      <path d="M-15 -110q15-8 30 0l3 58h-36z" fill="url(#pmShade)"/><circle cx="0" cy="-122" r="11" fill="url(#pmSkin)"/></g>`;
+  }
+  function pmPress(s, coat, flashDelay) {
+    return `<g transform="scale(${s})"><path d="M-6 -52l-5 52h8l5-52zM0 -52l5 52h8l-5-52z" fill="#1e2230"/><path d="M-14 -108q14-8 28 0l4 58h-36z" fill="${coat}"/>
+      <path d="M-14 -108q14-8 28 0l4 58h-36z" fill="url(#pmShade)"/><circle cx="0" cy="-120" r="11" fill="url(#pmSkin)"/><path d="M8 -104l22 -10l2 6l-20 10z" fill="url(#pmSkin)"/>
+      <rect x="22" y="-132" width="28" height="20" rx="3" fill="#14141c"/><circle cx="50" cy="-122" r="6" fill="#3a3a48"/>
+      <circle class="pl-flash" style="animation-delay:${flashDelay}s" cx="56" cy="-122" r="24" fill="#fff"/></g>`;
+  }
+  function pmCar(x, lead) {
+    return `<g transform="translate(${x} 0)"><path d="M0 -12h150v-16q-4-6-28-8l-22-18h-56l-24 18q-16 2-20 8z" fill="#0c0e16"/>
+      <path d="M50 -50h22v14h-40zM78 -50h20l18 14h-38z" fill="#6a7898" opacity=".55"/>
+      <circle cx="30" cy="-10" r="11" fill="#05060a"/><circle cx="120" cy="-10" r="11" fill="#05060a"/>
+      <circle cx="148" cy="-24" r="4" fill="#fff4c0"/><path d="M150 -24l70 -10v20z" fill="#fff4c0" opacity=".18"/>
+      ${lead ? `<rect class="pm-siren" x="58" y="-60" width="14" height="7" rx="2" fill="#4a8aff"/><rect class="pm-siren pm-siren2" x="74" y="-60" width="14" height="7" rx="2" fill="#ff4a4a"/>` : ''}</g>`;
+  }
+
+  SCENES[7] = () => {
+    seed = 173;
+    let towers = '', wins = '';
+    for (const [x, w, h] of [[-20, 120, 300], [90, 90, 380], [170, 130, 260], [290, 80, 420], [1230, 110, 360], [1330, 80, 440], [1400, 130, 290], [1520, 100, 380]]) {
+      towers += `<rect x="${x}" y="${700 - h}" width="${w}" height="${h}" fill="#1a2650"/>`;
+      for (let yy = 700 - h + 20; yy < 680; yy += 26) for (let xx = x + 10; xx < x + w - 14; xx += 20)
+        if (rnd() < 0.32) wins += `<rect class="${rnd() < 0.2 ? 'ks-win' : ''}" style="animation-delay:${(-rnd() * 5).toFixed(1)}s" x="${xx}" y="${yy}" width="10" height="13" fill="#f4d48a" opacity="${(0.5 + rnd() * 0.45).toFixed(2)}"/>`;
+    }
+    let stars = '';
+    for (let i = 0; i < 26; i++) stars += `<circle cx="${(rnd() * 1600).toFixed(0)}" cy="${(rnd() * 200).toFixed(0)}" r="${(0.8 + rnd()).toFixed(1)}" fill="#fff" opacity="${(0.25 + rnd() * 0.4).toFixed(2)}"/>`;
+    let glass = '';
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 18; k++) {
+      const x = 450 + k * 40; if (x > 1130) continue;
+      glass += `<rect x="${x}" y="${500 + r * 38}" width="34" height="28" fill="#f2cf84" opacity="${(0.35 + rnd() * 0.6).toFixed(2)}"/>`;
+    }
+    let atrium = '';
+    for (let r = 0; r < 7; r++) for (let k = 0; k < 5; k++) atrium += `<rect x="${704 + k * 40}" y="${394 + r * 34}" width="32" height="26" fill="#ffe2a0" opacity="${(0.55 + rnd() * 0.4).toFixed(2)}"/>`;
+    const flags = [['#d84a3a', '#f4f0e8'], ['#2a7a5a', '#f2c84a'], ['#3a5ac0', '#f4f0e8'], ['#f0a030', '#2a4a8a'], ['#7a3a9a', '#f4f0e8'], ['#2a9ab0', '#e04a4a']];
+    const flag = (x, [c1, c2], d) => `<path d="M${x} 742v-170" stroke="#9aa4b8" stroke-width="4"/><g class="ct-flag" style="animation-delay:${d}s"><path d="M${x + 2} 574h54v36h-54z" fill="${c1}"/><path d="M${x + 2} 586h54v12h-54z" fill="${c2}"/></g>`;
+    const lamp = (x) => `<path d="M${x} 1000V720" stroke="#141a2c" stroke-width="8"/><path d="M${x} 724q0-16 30-16" stroke="#141a2c" stroke-width="6" fill="none"/><ellipse cx="${x + 32}" cy="712" rx="12" ry="5" fill="#fff0c0"/><circle cx="${x + 32}" cy="730" r="80" fill="url(#pmLamp)"/>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="pmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#142250"/><stop offset=".32" stop-color="#2c4888"/><stop offset=".55" stop-color="#6a86b8"/><stop offset=".68" stop-color="#e8b88a"/></linearGradient>
+    <linearGradient id="pmGlassWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a64"/><stop offset="1" stop-color="#18223e"/></linearGradient>
+    <linearGradient id="pmPlaza" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5474"/><stop offset="1" stop-color="#1a2034"/></linearGradient>
+    <linearGradient id="pmWood" x1="0" x2="1"><stop offset="0" stop-color="#5a3e2c"/><stop offset="1" stop-color="#2a1a12"/></linearGradient>
+    <linearGradient id="pmSkin" x1="0" x2="1"><stop offset="0" stop-color="#e8b890"/><stop offset="1" stop-color="#9a6a48"/></linearGradient>
+    <linearGradient id="pmShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+    <radialGradient id="pmLamp"><stop offset="0" stop-color="#fff0c0" stop-opacity=".3"/><stop offset="1" stop-color="#fff0c0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pmSpot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4d8" stop-opacity=".28"/><stop offset="1" stop-color="#fff4d8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#pmSky)"/>
+  ${stars}
+  <path d="M1270 120a34 34 0 1 0 22 60a28 28 0 1 1 -22 -60z" fill="#f4ecd0" opacity=".9"/>
+  <g transform="translate(0 210)"><g class="pm-heli"><g class="pm-hover">
+    <path d="M0 0q0-26 40-26h20q30 0 34 26z" fill="#121828"/><path d="M50 -22h30l10 20h-40z" fill="#8aa0c8" opacity=".6"/><path d="M0 -8h-70l-6 -12h8l8 6h60z" fill="#121828"/>
+    <path d="M10 6h80M20 0v6M80 0v6" stroke="#121828" stroke-width="3"/><path d="M50 -26v-8" stroke="#121828" stroke-width="4"/>
+    <g transform="translate(50 -34)"><path class="pm-rotor" d="M-80 0h160" stroke="#121828" stroke-width="3"/></g>
+    <circle class="pm-blink" cx="-74" cy="-16" r="3" fill="#ff4a4a"/></g></g></g>
+  <path d="M520 700V250h24V700z" fill="#18234a"/><path d="M506 300h52v20h-52z" fill="#18234a"/><path d="M532 250v-90" stroke="#18234a" stroke-width="5"/>
+  <circle class="pm-blink" cx="532" cy="158" r="5" fill="#ff3a3a"/>
+  ${towers}${wins}
+  <path d="M420 690V476h760v214z" fill="url(#pmGlassWall)"/>${glass}
+  <path d="M410 476h780v-12h-780zM420 690h760v-8h-760z" fill="#c8d0e0"/>
+  ${[0, 1, 2, 3].map(r => `<path d="M420 ${528 + r * 38}h760" stroke="#c8d0e0" stroke-width="3" opacity=".7"/>`).join('')}
+  <path d="M690 690V380h220v310z" fill="#203058"/>${atrium}<path d="M680 380h240v-14h-240z" fill="#d8dee8"/>
+  <path d="M800 366v-80" stroke="#c8d0e0" stroke-width="4"/><g class="ct-flag"><path d="M802 286h56v36h-56z" fill="#3a5ac0"/><path d="M802 298h56v12h-56z" fill="#f4f0e8"/></g>
+  <path d="M-20 690H1620V760H-20z" fill="#262c40"/><path d="M-20 724H1620" stroke="#e8e0c0" stroke-width="3" stroke-dasharray="40 40" opacity=".5"/>
+  <g transform="translate(0 754)"><g class="pm-cars"><g transform="scale(.9)">${pmCar(0, true)}${pmCar(190, false)}${pmCar(380, false)}</g></g></g>
+  <g transform="translate(1290 752)"><path d="M0 0h170v-70h-120l-30 26h-20z" fill="#e8eaf0"/><path d="M8 -44h22l22 -20h-24z" fill="#6a7898"/><circle cx="34" cy="0" r="12" fill="#0a0c14"/><circle cx="140" cy="0" r="12" fill="#0a0c14"/>
+    <path d="M60 -40h100" stroke="#d84a3a" stroke-width="8"/><path d="M110 -70v-26" stroke="#8a90a0" stroke-width="5"/><g transform="translate(110 -100) rotate(-30)"><path d="M-30 0a30 18 0 0 0 60 0z" fill="#d8dce6"/><path d="M0 0l0 -22" stroke="#8a90a0" stroke-width="3"/></g></g>
+  <path d="M-20 760H1620V1000H-20z" fill="url(#pmPlaza)"/>
+  <path d="M-20 820H1620M-20 900H1620" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
+  ${flags.slice(0, 3).map((f, i) => flag(150 + i * 90, f, -i * 0.7)).join('')}${flags.slice(3).map((f, i) => flag(1250 + i * 90, f, -i * 0.5 - 0.3)).join('')}
+  <ellipse cx="800" cy="860" rx="260" ry="120" fill="url(#pmSpot)"/>
+  <g transform="translate(740 830)">${pmSuit(0.95, '#2a2e3a', '#3a5ac0')}</g>
+  <g transform="translate(860 830)">${pmSuit(0.95, '#3a3442', '#a0302a')}</g>
+  <g transform="translate(800 846)">
+    <path d="M-7 -54l-3 54h8l3-54zM1 -54l3 54h8l-3-54z" fill="#181c28"/>
+    <path d="M-16 -112q16-8 32 0l3 60h-38z" fill="#181c28"/><path d="M-4 -114l4 22l4-22z" fill="#f4f1ea"/><path d="M-1.5 -110l1.5 16l1.5-16z" fill="#b0302a"/>
+    <circle cx="0" cy="-125" r="12" fill="url(#pmSkin)"/><path d="M-12 -130q12-12 24 0q-2-10-12-10t-12 10z" fill="#6a6a70"/>
+    <g transform="translate(14 -104)"><g class="pm-gest"><path d="M0 0l30 -22l5 6l-30 22z" fill="#181c28"/><circle cx="34" cy="-22" r="6" fill="url(#pmSkin)"/></g></g>
+  </g>
+  <g transform="translate(800 920)">
+    <path d="M-50 0h100l-10 -96h-80z" fill="url(#pmWood)"/><path d="M-56 -96h112l-6 -10h-100z" fill="#6a4a36"/>
+    <circle cx="0" cy="-54" r="18" fill="#2a3a7a" stroke="#d8dce6" stroke-width="2"/><path d="M-9 -60h18M-9 -54h18M-9 -48h18" stroke="#f4ecd0" stroke-width="3"/>
+    <path d="M-20 -106l-6 -30M-6 -106l-2 -34M8 -106l4 -32M20 -106l8 -28" stroke="#14141c" stroke-width="3"/>
+    <rect x="-30" y="-144" width="8" height="12" rx="3" fill="#14141c"/><rect x="-12" y="-148" width="8" height="12" rx="3" fill="#a02a2a"/><rect x="8" y="-146" width="8" height="12" rx="3" fill="#14141c"/><rect x="24" y="-142" width="8" height="12" rx="3" fill="#2a4aa0"/>
+  </g>
+  <g transform="translate(600 930)">${pmPress(1.05, '#5a6a8a', 0)}</g>
+  <g transform="translate(490 960)">${pmPress(1.12, '#8a5a4a', -1.7)}</g>
+  <g transform="translate(1000 930)"><g transform="scale(-1 1)">${pmPress(1.05, '#4a7a6a', -2.6)}</g></g>
+  <g transform="translate(1140 980)">
+    <path d="M0 0l-30 -120M0 0l30 -120M0 0v-120" stroke="#2a2e3a" stroke-width="5"/>
+    <path d="M-50 -170h90v50h-90z" fill="#20242e"/><path d="M-80 -160h30v30h-30z" fill="#14161e"/><circle cx="-84" cy="-145" r="12" fill="#3a4258"/>
+    <circle class="pm-blink" cx="30" cy="-162" r="4" fill="#ff3a3a"/></g>
+  ${lamp(60)}${lamp(1500)}
+</svg>`;
+  };
+
 }
 
 // ---------- מסך הפתיחה: קולאז' של שלטונות וקהילות ----------

@@ -438,3 +438,21 @@ body.summary .play{padding-block:24px}
 .pl-flash{opacity:0;animation:plFlash 4s linear infinite}
 @keyframes plFlash{0%,88%,100%{opacity:0}90%{opacity:.95}93%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.pl-up,.pl-down,.pl-bob,.pl-flash{animation:none}}
+
+/* ראש ממשלה: מסוק, שיירה, צופר כחול־אדום, אור אדום מהבהב, יד של הנואם */
+.pm-heli{animation:pmHeli 70s linear infinite;animation-delay:-20s}
+@keyframes pmHeli{from{transform:translateX(1800px)}to{transform:translateX(-300px)}}
+.pm-hover{animation:pmHover 3s ease-in-out infinite alternate}
+@keyframes pmHover{to{transform:translateY(10px)}}
+.pm-rotor{animation:pmRotor .5s ease-in-out infinite alternate}
+@keyframes pmRotor{to{transform:scaleX(.25)}}
+.pm-cars{animation:pmCars 30s linear infinite;animation-delay:-6s}
+@keyframes pmCars{from{transform:translateX(-700px)}to{transform:translateX(2000px)}}
+.pm-siren{animation:pmSiren 1.2s ease-in-out infinite}
+.pm-siren2{animation-delay:-.6s}
+@keyframes pmSiren{0%,100%{opacity:1}50%{opacity:.2}}
+.pm-blink{animation:pmBlink 2.4s ease-in-out infinite}
+@keyframes pmBlink{0%,100%{opacity:1}50%{opacity:.15}}
+.pm-gest{animation:pmGest 2.6s ease-in-out infinite alternate}
+@keyframes pmGest{0%{transform:rotate(18deg)}100%{transform:rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.pm-heli,.pm-hover,.pm-rotor,.pm-cars,.pm-siren,.pm-blink,.pm-gest{animation:none}}
