@@ -279,4 +279,39 @@ body.hurry #bar{background:#e0574f}
 /* מסך התוצאה: התיבה בצבע של הדרגה (מסגרת פנימית וזוהר) */
 .result::before{border-color:color-mix(in srgb,var(--tc,#c4b0f5) 70%,transparent)}
 .result{box-shadow:0 18px 40px #0009,0 0 40px color-mix(in srgb,var(--tc,#c4b0f5) 18%,transparent),inset 0 0 60px color-mix(in srgb,var(--tc,#c4b0f5) 8%,transparent)}
-.result .next{background:var(--gold)}
+/* כפתור "לשאלה הבאה": בצבע הדרגה אבל כהה יותר, עם כיתוב בהיר. כשלא הצלחת: אפור */
+.result .next{background:color-mix(in srgb,var(--tc,#c4b0f5) 42%,#0b101a);color:#f4f1fb;border:1px solid color-mix(in srgb,var(--tc,#c4b0f5) 75%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--tc,#c4b0f5) 22%,transparent)}
+.result .next:hover{background:color-mix(in srgb,var(--tc,#c4b0f5) 55%,#0b101a)}
+.result .next.fail{background:#4a4f5a;color:#eceef2;border-color:#7a808c;box-shadow:none}
+.result .next.fail:hover{background:#585e6a}
+
+/* ---------- פריסה: הכל באמצע המסך, והמד דק וצמוד לקצה ---------- */
+:root{--mw:64px}
+body{padding-inline:var(--mw)}
+.top{flex-direction:column;align-items:center;text-align:center;gap:2px}
+.top .meta{margin:0}
+.hud-year{display:none;margin:2px 0 0;font:700 15px/1.2 "Frank Ruhl Libre",serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.meter{width:var(--mw);background:linear-gradient(to left,#0b101a99,#0b101a00)}
+.rail{inset-inline-start:14px}
+.tick span{display:none}
+.pin{inset-inline-start:2px;padding-inline-start:22px}
+.year{font-size:15px;padding:1px 5px}
+.era-name{font-size:12px}
+.dock{inset-inline-start:var(--mw);inset-inline-end:var(--mw)}
+.marks{inset-inline-start:var(--mw)}
+/* בסיכום: אין מד ואין כותרת עליונה, הרקע הוא מסך הפתיחה */
+body.summary .meter,body.summary .top{opacity:0;pointer-events:none}
+@media(max-width:700px){
+  :root{--mw:30px}
+  .game,.game-w{padding-inline:6px}
+  .dock{padding-inline:6px}
+  .rail{inset-inline-start:12px}
+  .tick{inset-inline-start:-3px;width:8px}
+  .pin{inset-inline-start:5px;padding-inline-start:0}
+  .pin::before{inset-inline-start:2px;width:12px;height:12px;margin-top:-6px}
+  .pin .year,.pin .era-name{display:none}
+  .hud-year{display:block}
+  .meter{background:none}
+}
+.result .next:focus-visible,.result .next:focus{outline-color:var(--tc,#c4b0f5)}
+.result .next.fail:focus-visible,.result .next.fail:focus{outline-color:#9aa0ab}

@@ -132,11 +132,11 @@ function setPos(p, animate) {
   const s = $('strata'), pin = $('pin');
   s.style.transition = pin.style.transition = animate ? '' : 'none';
   const off = started && window.INTRO ? 1 : 0;   // שכבת הפתיחה נמצאת מעל מצב הטבע
-  s.style.transform = `translateY(${-(p + off) * innerHeight}px)`;
+  s.style.transform = document.body.classList.contains('summary') ? 'translateY(0px)' : `translateY(${-(p + off) * innerHeight}px)`;   // בסיכום: מסך הפתיחה
   pin.style.top = railPct(p) + '%';
   [...$('rail').children].forEach((t, i) => t.classList.toggle('near', Math.abs(p - i) < 0.6)); // תווית שהסמן מכסה
 }
-function showYear(p) { const y = fmtYear(yearAt(p)); $('year').textContent = y; $('sinkYear').textContent = y; $('eraName').textContent = eraAt(p); }
+function showYear(p) { const y = fmtYear(yearAt(p)); $('year').textContent = y; $('sinkYear').textContent = y; $('eraName').textContent = eraAt(p); $('hudYear').textContent = `${y} · ${eraAt(p)}`; }
 
 function startQuestion() {
   const Q = q();
@@ -229,7 +229,8 @@ function showResult(T, from, to, key) {
   $('pts').textContent = `+${T.p} נקודות`;
   $('moved').textContent = T.f > 0 ? `התקדמת מ־${fmtYear(yearAt(from))} ל־${fmtYear(yearAt(to))}` : 'נשארת במקום';
   const failedMain = T.f === 0 && !isBackup, last = slotIdx === slots.length - 1;
-  $('next').textContent = failedMain ? 'לשאלת הגיבוי' : last ? 'לסיכום' : 'לשאלה הבאה';
+  $('next').textContent = last && !failedMain ? 'לסיכום' : 'לשאלה הבאה';   // גם כשעוברים לשאלת גיבוי רשום "לשאלה הבאה"
+  $('next').classList.toggle('fail', T.f === 0);   // לא הצלחת: כפתור אפור
   $('next').onclick = () => {
     if (failedMain) { isBackup = true; return startQuestion(); }
     isBackup = false;
@@ -264,7 +265,15 @@ function endGame() {
       $('review').append(d);
     }
   };
-  if (bonus) { const from = progress; progress = ERAS.length - 1; countYears(from, progress, show); } else show();
+  // בסוף: העולם עולה בחזרה עד מסך הפתיחה, והוא הרקע של הסיכום
+  const flyHome = () => {
+    $('result').hidden = true; document.body.classList.add('summary');
+    const st = $('strata'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    st.style.transition = reduce ? 'none' : 'transform 3.4s cubic-bezier(.55,0,.25,1)';
+    st.style.transform = 'translateY(0px)';
+    setTimeout(show, reduce ? 0 : 3300);
+  };
+  if (bonus) { const from = progress; progress = ERAS.length - 1; countYears(from, progress, flyHome); } else flyHome();
 }
 
 // ---------- מסך הסיום: התפלגות, יומן המסע ודרגות ----------
@@ -326,7 +335,7 @@ function drawFinal() {
 
 function reset() {
   slotIdx = 0; isBackup = false; progress = 0; score = 0; log = [];
-  $('final').hidden = true; setPos(0, false); showYear(0); startQuestion();
+  $('final').hidden = true; document.body.classList.remove('summary'); setPos(0, false); showYear(0); startQuestion();
 }
 
 // ---------- אירועים ----------
