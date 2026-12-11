@@ -114,7 +114,7 @@ function drawStrata() {
   // מעבר רך בין שתי סצנות: התחתית של הסצנה העליונה נמסה אל צבע השמיים של הסצנה שמתחתיה
   let seams = '';
   for (let i = 0; i < ERAS.length - 1; i++) if (window.SCENES && SCENES[i] && SCENES[i + 1])
-    seams += `<div class="seam" style="top:${(window.INTRO ? H : 0) + (i + 1) * H - H * 0.3}px;height:${H * 0.5}px;--sc:${(window.SCENE_TOP || {})[i + 1] || '#020403'}"></div>`;
+    seams += `<div class="seam" style="top:${(window.INTRO ? H : 0) + (i + 1) * H - H * 0.18}px;height:${H * 0.42}px;--sc:${(window.SCENE_TOP || {})[i + 1] || '#020403'}"></div>`;
   $('strata').insertAdjacentHTML('beforeend', seams);
   // קווי שנים אופקיים ("זום"): קו כל רבע תקופה. הקו של המיקום הנוכחי נמצא תמיד באמצע המסך
   const top0 = (window.INTRO ? H : 0) + H / 2;

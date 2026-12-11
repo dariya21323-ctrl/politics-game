@@ -1,8 +1,8 @@
 // סצנות התקופות: כל סצנה היא ציור SVG שממלא את הרקע של התקופה.
-// סצנות מלאות: מצב הטבע (0) ושבט (1). לשאר התקופות יש בינתיים תמונה זמנית.
+// סצנות מלאות: מצב הטבע (0), שבט (1) וכפר (2). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -499,6 +499,100 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e' };
   ${rock(620, 960, 180, '#3c4a2c')}${rock(1010, 950, 150, '#3c4a2c')}
   ${reeds(600, 900, 1.4, 1)}${reeds(1060, 905, 1.5, -1)}${reeds(130, 960, 2, 1)}${reeds(1480, 965, 2.1, -1)}
   <path d="M-20 930Q300 900 560 930L600 1000H-20zM1080 1000L1110 930Q1360 905 1620 925V1000z" fill="#34481e"/>
+</svg>`;
+  };
+
+  // ---------- כפר (6,000 לפנה״ס): צהריים חמים. בתי בוץ צפופים עם גגות שטוחים וסולמות על גבעה, שדות חיטה,
+  // ודמויות שזזות: קוצרים עם מגל, אישה עם כד, רועה ועיזים, מטפס בסולם, חיטה ברוח ----------
+  function vgHouse(x, base, w, h) {
+    return `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="url(#vgWall)"/>
+      <rect x="${x}" y="${base - h}" width="${w * 0.18}" height="${h}" fill="#7a5030" opacity=".45"/>
+      <rect x="${x - 3}" y="${base - h - 6}" width="${w + 6}" height="8" fill="#8a5a34"/>
+      <rect x="${x + w * 0.55}" y="${base - h * 0.62}" width="${w * 0.16}" height="${h * 0.22}" fill="#3a2414"/>`;
+  }
+  function vgLadder(x, top, h) {
+    let r = '';
+    for (let y = top + 10; y < top + h; y += 12) r += `M${x} ${y}h16`;
+    return `<path d="M${x} ${top}v${h}M${x + 16} ${top}v${h}${r}" stroke="#4a2c16" stroke-width="3"/>`;
+  }
+  function vgPalm(x, base, h) {
+    let f = '';
+    for (let k = 0; k < 7; k++) { const a = -160 + k * 23; f += `<path d="M0 0Q${Math.cos(a * Math.PI / 180) * h * 0.25} ${Math.sin(a * Math.PI / 180) * h * 0.25 - 20} ${Math.cos(a * Math.PI / 180) * h * 0.42} ${Math.sin(a * Math.PI / 180) * h * 0.42 + 30}" stroke="#4e6a2c" stroke-width="${h * 0.04}" fill="none" stroke-linecap="round"/>`; }
+    return `<g transform="translate(${x} ${base})"><path d="M-6 0Q-14 ${-h * 0.5} 4 ${-h}l8 2Q-2 ${-h * 0.5} 8 0z" fill="#6a4a2a"/><g transform="translate(8 ${-h})"><g class="vg-palm">${f}</g></g></g>`;
+  }
+  function vgWheat(y0, y1, n, hMin, hMax, col, cls) {
+    let d = '', g = '';
+    for (let k = 0; k < n; k++) {
+      const x = rnd() * 1640 - 20, y = y0 + rnd() * (y1 - y0), h = hMin + rnd() * (hMax - hMin), lean = (rnd() - 0.5) * h * 0.2;
+      d += `M${x} ${y}q${lean * 0.3} ${-h / 2} ${lean} ${-h}`;
+      g += `<ellipse cx="${x + lean}" cy="${y - h - h * 0.06}" rx="${h * 0.03 + 1}" ry="${h * 0.09 + 2}" transform="rotate(${lean / 2} ${x + lean} ${y - h})"/>`;
+    }
+    return `<g class="${cls}"><path d="${d}" stroke="${col}" stroke-width="1.6" fill="none"/><g fill="${col}">${g}</g></g>`;
+  }
+  function vgReaper(s) {
+    return `<g transform="scale(${s})" fill="url(#vgBody)">
+      <path d="M-10 -40l-6 40h8l6-40zM2 -40l8 40h8l-8-40z"/>
+      <path d="M-14 -44q4-30 30-42l12 10q-24 12-26 36z"/><circle cx="30" cy="-86" r="11"/>
+      <g class="vg-sickle"><path d="M18 -70l26 22l-4 5l-26-21z"/><path d="M42 -50q18 4 20 22q-10-14-22-16z" fill="#c8c0a8"/></g>
+    </g>`;
+  }
+  function vgCarrier(s) {
+    return `<g transform="scale(${s})" fill="url(#vgBody)">
+      <g class="tb-step"><path d="M-6 -50l-6 50h8l6-50z"/></g><g class="tb-step tb-alt"><path d="M0 -50l6 50h8l-6-50z"/></g>
+      <path d="M-14 -108q14-8 28 0l8 64h-44z" fill="#a8503a"/><circle cx="0" cy="-120" r="11"/>
+      <path d="M-14 -138q14-16 28 0q4 8-4 10h-20q-8-2-4-10z" fill="#c07a40"/><path d="M8 -104l6 -30" stroke="#3a2414" stroke-width="5"/>
+    </g>`;
+  }
+  function vgGoat(s) {
+    return `<g transform="scale(${s})" fill="#e8dcc4"><path d="M-26 -28q20-10 40-2l8-10l4 2l-2 10q8 6 4 12l-10-2q-20 8-40 2z"/><path d="M22 -38l6-10M26 -36l8-8" stroke="#5a4a3a" stroke-width="2"/>
+      <g class="vg-gleg"><path d="M-20 -20l-2 20h4l3-20z" fill="#cbbd9e"/></g><g class="vg-gleg tb-alt"><path d="M8 -20l2 20h4l-1-20z" fill="#cbbd9e"/></g></g>`;
+  }
+  function vgHerder(s) {
+    return `<g transform="scale(${s})" fill="url(#vgBody)"><g class="tb-step"><path d="M-6 -56l-6 56h8l6-56z"/></g><g class="tb-step tb-alt"><path d="M0 -56l6 56h8l-6-56z"/></g>
+      <path d="M-14 -112q14-8 28 0l6 58h-40z" fill="#6a7a4a"/><circle cx="0" cy="-124" r="12"/><path d="M18 -100l14 100" stroke="#3a2414" stroke-width="4"/></g>`;
+  }
+  function vgClimber(s) {
+    return `<g transform="scale(${s})" fill="url(#vgBody)"><circle cx="8" cy="-50" r="7"/><path d="M0 -42h14l2 26h-18z"/><path d="M2 -16l-2 16M12 -16l2 16" stroke="#3a2414" stroke-width="5"/></g>`;
+  }
+
+  SCENES[2] = () => {
+    seed = 53;
+    const hills = (y, amp, fill, step) => { let d = `M-20 ${y}`; for (let x = 0; x <= 1700; x += step) d += `Q${x - step / 2} ${y - amp * (0.5 + rnd() * 0.5)} ${x} ${y - amp * rnd() * 0.3}`; return `<path d="${d}V1000H-20z" fill="${fill}"/>`; };
+    // הבתים על הגבעה: שורות צפופות, כל שורה קצת גבוהה יותר
+    let houses = '';
+    const rows = [[548, 600, 1010, 54, 70], [574, 570, 1050, 60, 78], [604, 540, 1090, 66, 86]];
+    for (const [base, x0, x1, wMin, hMax] of rows) { let x = x0; while (x < x1) { const w = wMin + rnd() * 30, h = hMax * (0.7 + rnd() * 0.3); houses += vgHouse(x, base + rnd() * 6, w, h); x += w + 4 + rnd() * 6; } }
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="vgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f78b8"/><stop offset=".3" stop-color="#8fbadb"/><stop offset=".5" stop-color="#e4ece6"/><stop offset=".6" stop-color="#f4dcae"/></linearGradient>
+    <radialGradient id="vgSun" cx="1260" cy="110" r="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffbe8"/><stop offset=".1" stop-color="#fff2c4" stop-opacity=".9"/><stop offset=".5" stop-color="#ffe6a8" stop-opacity=".2"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="vgHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dc" stop-opacity="0"/><stop offset=".6" stop-color="#fff4dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff4dc" stop-opacity="0"/></linearGradient>
+    <linearGradient id="vgWall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9925a"/><stop offset="1" stop-color="#e8bc84"/></linearGradient>
+    <linearGradient id="vgField" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b65a"/><stop offset="1" stop-color="#a8782c"/></linearGradient>
+    <linearGradient id="vgBody" x1="0" x2="1"><stop offset=".3" stop-color="#3a2414"/><stop offset="1" stop-color="#8a5a34"/></linearGradient>
+    <filter id="vgBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#vgSky)"/>
+  <rect width="1600" height="1000" fill="url(#vgSun)" class="glow"/>
+  <circle cx="1260" cy="110" r="40" fill="#fffdf0"/>
+  ${hills(560, 90, '#d8bf98', 260)}
+  <rect y="470" width="1600" height="140" fill="url(#vgHaze)"/>
+  ${hills(600, 60, '#c9a676', 200)}
+  <path d="M440 660Q560 560 800 540T1180 660z" fill="#b98a56"/>
+  ${houses}
+  ${vgLadder(700, 470, 64)}${vgLadder(930, 476, 70)}${vgLadder(820, 506, 60)}
+  <g transform="translate(940 546)"><g class="vg-climb">${vgClimber(1)}</g></g>
+  <g filter="url(#vgBlur)"><path class="smoke" d="M760 480q-24-30 -4-64q-24-30 4-70q30 30 16 70q24 34 -16 64z" fill="#f4f0ea" opacity=".55"/></g>
+  ${vgPalm(380, 660, 230)}${vgPalm(470, 664, 180)}${vgPalm(1240, 662, 240)}
+  ${hills(680, 30, 'url(#vgField)', 300)}
+  <path d="M790 640Q760 700 820 760T720 1000H900Q860 900 900 800T840 640z" fill="#d8b884" opacity=".8"/>
+  ${vgWheat(660, 760, 260, 26, 44, '#c99a40', 'vg-sway')}
+  <g transform="translate(300 704)"><g class="vg-herd">${vgGoat(1)}<g transform="translate(70 8)">${vgGoat(0.9)}</g><g transform="translate(140 -4)">${vgGoat(1.05)}</g><g transform="translate(-60 10)">${vgHerder(0.95)}</g></g></g>
+  <g transform="translate(1020 740)"><g class="vg-walk">${vgCarrier(1.1)}</g></g>
+  <g transform="translate(560 790)">${vgReaper(1.4)}</g>
+  <g transform="translate(1120 800)"><g transform="scale(-1 1)">${vgReaper(1.45)}</g></g>
+  ${vgWheat(760, 900, 220, 50, 80, '#b8862e', 'vg-sway vg-sway2')}
+  ${vgWheat(900, 1010, 90, 120, 190, '#8a5e1e', 'vg-sway')}
 </svg>`;
   };
 }

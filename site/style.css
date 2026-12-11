@@ -366,3 +366,20 @@ body.summary .play{padding-block:24px}
 .tb-flap{transform-box:fill-box;transform-origin:50% 100%;animation:tbFlap .5s ease-in-out infinite alternate}
 @keyframes tbFlap{from{transform:scaleY(1)}to{transform:scaleY(-.4)}}
 @media(prefers-reduced-motion:reduce){.tb-shim,.tb-fish,.tb-ripple,.tb-bird,.tb-flap{animation:none}}
+/* כפר: חיטה ברוח, מגל, אישה עם כד, עיזים, מטפס בסולם, דקלים */
+.vg-sway{transform-box:fill-box;transform-origin:50% 100%;animation:vgSway 5s ease-in-out infinite alternate}
+.vg-sway2{animation-duration:6.5s;animation-delay:-2s}
+@keyframes vgSway{from{transform:skewX(-2deg)}to{transform:skewX(2.5deg)}}
+.vg-palm{animation:vgPalm 6s ease-in-out infinite alternate}
+@keyframes vgPalm{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+.vg-sickle{transform-box:fill-box;transform-origin:0 0;animation:vgSickle 1.8s ease-in-out infinite}
+@keyframes vgSickle{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(22deg)}}
+.vg-walk{animation:vgWalk 40s linear infinite}
+@keyframes vgWalk{0%{transform:translateX(60px) scaleX(-1);opacity:0}5%{opacity:1}45%{transform:translateX(-300px) scaleX(-1);opacity:1}50%{transform:translateX(-300px) scaleX(1)}95%{transform:translateX(60px) scaleX(1);opacity:1}100%{transform:translateX(60px) scaleX(1);opacity:0}}
+.vg-herd{animation:vgHerd 60s ease-in-out infinite alternate}
+@keyframes vgHerd{from{transform:translateX(-40px)}to{transform:translateX(160px)}}
+.vg-gleg{transform-box:fill-box;transform-origin:50% 0;animation:tbLeg .6s ease-in-out infinite alternate}
+.vg-climb{animation:vgClimb 12s ease-in-out infinite}
+@keyframes vgClimb{0%,15%{transform:translateY(0)}45%,65%{transform:translateY(-62px)}95%,100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.vg-sway,.vg-palm,.vg-sickle,.vg-walk,.vg-herd,.vg-gleg,.vg-climb{animation:none}}
+.seam{background:linear-gradient(color-mix(in srgb,var(--sc,#020403) 0%,transparent),color-mix(in srgb,var(--sc,#020403) 75%,transparent) 30%,var(--sc,#020403) 43%,color-mix(in srgb,var(--sc,#020403) 0%,transparent))}
