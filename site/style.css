@@ -416,3 +416,15 @@ body.summary .play{padding-block:24px}
 .ks-twinkle{animation:ksTwinkle 3.5s ease-in-out infinite}
 @keyframes ksTwinkle{0%,100%{opacity:.25}50%{opacity:.95}}
 @media(prefers-reduced-motion:reduce){.ks-patrol,.ks-ride,.ks-gallop,.ks-cloud,.ks-mist,.ks-win,.ks-twinkle{animation:none}}
+/* דיקטטורה: חיילים צועדים, זרקורים, אנשים ממהרים, כרזות */
+.ds-march{animation:dsMarch 36s linear infinite;animation-delay:-8s}
+@keyframes dsMarch{0%{transform:translateX(-500px)}100%{transform:translateX(1700px)}}
+.ds-step{transform-box:fill-box;transform-origin:50% 0;animation:tbLeg .45s ease-in-out infinite alternate}
+.ds-beam{animation:dsBeam 14s ease-in-out infinite alternate}
+@keyframes dsBeam{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.ds-civ{animation:dsCiv 18s linear infinite}
+.ds-civ2{animation-duration:22s;animation-delay:-9s}
+@keyframes dsCiv{0%{transform:translateX(120px) scaleX(-1);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translateX(-900px) scaleX(-1);opacity:0}}
+.ds-banner{transform-box:fill-box;transform-origin:50% 0;animation:dsBanner 7s ease-in-out infinite alternate}
+@keyframes dsBanner{from{transform:skewX(-1.5deg)}to{transform:skewX(1.5deg)}}
+@media(prefers-reduced-motion:reduce){.ds-march,.ds-step,.ds-beam,.ds-civ,.ds-banner{animation:none}}

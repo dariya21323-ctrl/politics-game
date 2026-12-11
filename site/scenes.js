@@ -1,8 +1,8 @@
 // סצנות התקופות: כל סצנה היא ציור SVG שממלא את הרקע של התקופה.
-// סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3) וממלכה (4). לשאר התקופות יש בינתיים תמונה זמנית.
+// סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3), ממלכה (4) ודיקטטורה (5). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -730,6 +730,70 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: 
   <path d="M-20 920Q400 890 800 905T1620 900V1000H-20z" fill="#060a14"/>
   ${rock(120, 960, 360, '#04070e')}${rock(1500, 965, 400, '#04070e')}
   <radialGradient id="ctTorchGlow"><stop offset="0" stop-color="#ffc060" stop-opacity=".5"/><stop offset="1" stop-color="#ffc060" stop-opacity="0"/></radialGradient>
+</svg>`;
+  };
+
+  // ---------- דיקטטורה: קר וקודר, שמיים עכורים, אפור ואדום. בניין שלטון ענק, כרזות, פסל של מנהיג.
+  // זז: חיילים צועדים בשורה, זרקורים מסתובבים, אנשים הולכים מהר בראש מורכן, כרזות, עשן מארובות ----------
+  // הסמל מומצא וכללי: עיגול אדום עם חץ לבן. לא סמל של משטר אמיתי
+  const dsEmblem = (r) => `<circle r="${r}" fill="#b8202a"/><circle r="${r * 0.72}" fill="#1a1a1e"/><path d="M${-r * 0.45} ${r * 0.25}L0 ${-r * 0.4}L${r * 0.45} ${r * 0.25}L${r * 0.22} ${r * 0.25}L0 ${-r * 0.05}L${-r * 0.22} ${r * 0.25}z" fill="#e8e4dc"/>`;
+  function dsSoldier(s) {
+    return `<g transform="scale(${s})" fill="url(#dsBody)"><g class="ds-step"><path d="M-6 -54l-5 54h8l5-54z"/></g><g class="ds-step tb-alt"><path d="M0 -54l5 54h8l-5-54z"/></g>
+      <path d="M-14 -108q14-8 28 0l4 56h-36z"/><circle cx="0" cy="-118" r="10"/><path d="M-13 -120q13-18 26 0l4 4h-34z" fill="#2a2e2a"/><path d="M10 -104l6 -60" stroke="#141414" stroke-width="4"/></g>`;
+  }
+  function dsCivilian(s) {
+    return `<g transform="scale(${s})" fill="#1c1c22"><g class="tb-step"><path d="M-6 -50l-6 50h8l6-50z"/></g><g class="tb-step tb-alt"><path d="M0 -50l6 50h8l-6-50z"/></g>
+      <path d="M-12 -104q16-12 30 2l2 56h-38z"/><circle cx="10" cy="-108" r="10"/><path d="M0 -116h22l-4 -6h-14z"/></g>`;
+  }
+
+  SCENES[5] = () => {
+    seed = 113;
+    let cols = '';
+    for (let k = 0; k < 13; k++) cols += `<rect x="${430 + k * 58}" y="420" width="22" height="270" fill="url(#dsCol)"/>`;
+    let banners = '';
+    for (const x of [490, 606, 954, 1070]) banners += `<g transform="translate(${x} 430)"><g class="ds-banner"><rect x="-22" width="44" height="200" fill="#9a1820"/><rect x="-22" width="44" height="200" fill="url(#dsFold)"/><g transform="translate(0 60)">${dsEmblem(16)}</g></g></g>`;
+    let paving = '';
+    for (let k = -10; k <= 10; k++) paving += `M800 700L${800 + k * 160} 1000`;
+    for (let y = 730; y < 1000; y += 30 + (y - 700) * 0.15) paving += `M-20 ${y}H1620`;
+    const chimney = (x, h) => `<rect x="${x}" y="${640 - h}" width="26" height="${h}" fill="#26262c"/><g filter="url(#tbBlurD)"><path class="smoke" d="M${x + 13} ${640 - h}q-30-40 -6-84q-30-40 4-96q40 40 22 96q30 46 -20 84z" fill="#6a6670" opacity=".55"/></g>`;
+    const beam = (x, y, d) => `<g transform="translate(${x} ${y})"><g class="ds-beam" style="animation-delay:${d}s"><path d="M-6 0L-110 -760L110 -760L6 0z" fill="url(#dsBeam)"/></g></g>`;
+    const lamp = (x) => `<path d="M${x} 1000V760" stroke="#0c0c10" stroke-width="10"/><path d="M${x - 40} 766h80" stroke="#0c0c10" stroke-width="6"/><circle cx="${x - 36}" cy="778" r="9" fill="#e8d8a0" opacity=".8"/><circle cx="${x + 36}" cy="778" r="9" fill="#e8d8a0" opacity=".8"/><circle cx="${x}" cy="780" r="70" fill="url(#dsLamp)"/>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="dsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141418"/><stop offset=".35" stop-color="#2c2c32"/><stop offset=".6" stop-color="#4e4446"/><stop offset=".7" stop-color="#5a4a48"/></linearGradient>
+    <linearGradient id="dsBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f0ecdc" stop-opacity=".45"/><stop offset="1" stop-color="#f0ecdc" stop-opacity="0"/></linearGradient>
+    <linearGradient id="dsWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#26262c"/></linearGradient>
+    <linearGradient id="dsCol" x1="0" x2="1"><stop offset="0" stop-color="#6a6a72"/><stop offset="1" stop-color="#34343a"/></linearGradient>
+    <linearGradient id="dsFold" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="dsPlaza" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a50"/><stop offset="1" stop-color="#1e1e22"/></linearGradient>
+    <linearGradient id="dsBody" x1="0" x2="1"><stop offset="0" stop-color="#3a3e38"/><stop offset="1" stop-color="#1a1c18"/></linearGradient>
+    <linearGradient id="dsBronze" x1="0" x2="1"><stop offset="0" stop-color="#5a4a3a"/><stop offset="1" stop-color="#1e1812"/></linearGradient>
+    <radialGradient id="dsLamp"><stop offset="0" stop-color="#e8d8a0" stop-opacity=".25"/><stop offset="1" stop-color="#e8d8a0" stop-opacity="0"/></radialGradient>
+    <filter id="tbBlurD" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#dsSky)"/>
+  ${beam(560, 640, 0)}${beam(1040, 640, -6)}
+  ${chimney(120, 160)}${chimney(190, 120)}${chimney(1400, 180)}${chimney(1470, 130)}
+  <path d="M-20 640H1620V720H-20z" fill="#2a2a30"/>
+  <path d="M380 700V400h840v300z" fill="url(#dsWall)"/>
+  <path d="M360 400h880v-26h-880z" fill="#5a5a62"/>
+  ${cols}
+  <path d="M700 400V200h200v200z" fill="url(#dsWall)"/><path d="M690 200h220v-20h-220z" fill="#5a5a62"/>
+  <g transform="translate(800 290)">${dsEmblem(56)}</g>
+  ${banners}
+  <path d="M740 700V600h120v100z" fill="#141418"/>
+  <path d="M-20 700H1620V1000H-20z" fill="url(#dsPlaza)"/>
+  <path d="${paving}" stroke="#000" stroke-opacity=".25" stroke-width="2" fill="none"/>
+  <path d="M600 700h400l40 20h-480z" fill="#5a5a62"/><path d="M560 720h480l40 20h-560z" fill="#4a4a52"/>
+  <g transform="translate(800 790)">
+    <path d="M-60 0h120l-12 -110h-96z" fill="#3a3a42"/><path d="M-70 0h140v14h-140z" fill="#2a2a30"/>
+    <g fill="url(#dsBronze)" transform="translate(0 -110)"><path d="M-40 0L-30 -150Q0 -166 30 -150L40 0z"/><path d="M-30 -150Q0 -170 30 -150L26 -130Q0 -140 -26 -130z" fill="#6a5644"/><path d="M-12 -158h24v-10h-24z"/><circle cx="0" cy="-182" r="17"/><path d="M22 -146L84 -214L96 -204L36 -132z"/><path d="M-26 -140L-44 -70L-30 -66L-14 -132z"/><path d="M-6 0v-60M6 0v-60" stroke="#1a140e" stroke-width="2"/></g>
+  </g>
+  <g transform="translate(1180 860)"><g class="ds-civ">${dsCivilian(1.1)}</g></g>
+  <g transform="translate(1260 840)"><g class="ds-civ ds-civ2">${dsCivilian(0.95)}</g></g>
+  <g transform="translate(0 930)"><g class="ds-march">${[0, 1, 2, 3, 4, 5].map(k => `<g transform="translate(${k * 70} 0)">${dsSoldier(1.15)}</g>`).join('')}</g></g>
+  ${lamp(150)}${lamp(1450)}
+  <path d="M-20 980H1620V1000H-20z" fill="#0c0c10"/>
 </svg>`;
   };
 }
