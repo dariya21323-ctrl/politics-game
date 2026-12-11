@@ -5,7 +5,7 @@ PICTURE: רקע מלא של שכבות תקופה שגולל למטה, ומסל�
 COLOUR and TYPE: כחול־שחור, שמנת וזהב (בחירת דריה). Frank Ruhl Libre לכותרות, Assistant לטקסט
 LAYOUT: מד אנכי קבוע מימין, כרטיס שאלה במרכז; בטלפון המד צר
 */
-:root{color-scheme:dark;--bg:#0E1420;--card:#182233;--ink:#ECE7DC;--dim:#9aa3b2;--gold:#D9A84E;--red:#E0574F;--line:#26324a}
+:root{color-scheme:dark;--bg:#0E1420;--card:#182233;--ink:#ECE7DC;--dim:#9aa3b2;--gold:#C4B0F5;--red:#E0574F;--line:#26324a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Assistant",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -53,7 +53,7 @@ body{padding-inline-start:var(--mw)}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -8px}}
 .scene{animation:drift 20s ease-in-out infinite alternate;transform-origin:50% 60%}
 @keyframes drift{from{transform:scale(1.02) translate(1%,0)}to{transform:scale(1.09) translate(-2%,-1%)}}
-.card::before{content:"";position:absolute;inset:7px;border:1px solid #d9a84e8c;border-radius:12px;pointer-events:none}
+.card::before{content:"";position:absolute;inset:7px;border:1px solid #c4b0f58c;border-radius:12px;pointer-events:none}
 .qtype{margin:0 0 6px;color:var(--gold);font-size:14px;font-weight:700}
 .qtext{margin:0 0 18px;font-size:clamp(24px,3.4vw,34px);line-height:1.2;text-wrap:balance;font-weight:700}
 .timer{height:8px;background:#0a0f18;border-radius:8px;overflow:hidden}
@@ -73,13 +73,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .suggest{display:block;width:100%;text-align:start;margin-bottom:10px;background:#2a1f22;color:var(--ink);border:2px solid var(--red);font-weight:600}
 .suggest b{color:var(--gold)}
 .result{text-align:center}
-.rank-icon{width:96px;height:96px;margin:0 auto 6px;color:var(--gold);filter:drop-shadow(0 0 14px #d9a84e66)}
+.rank-icon{width:96px;height:96px;margin:0 auto 6px;color:var(--gold);filter:drop-shadow(0 0 14px #c4b0f566)}
 .rank-icon svg{width:100%;height:100%}
-.rank-icon.prole{color:#b9b2a3;filter:none}
+.rank-icon{color:var(--tc,var(--gold));filter:drop-shadow(0 0 14px color-mix(in srgb,var(--tc,#c4b0f5) 45%,transparent))}
 .intro-screen{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px}
 .intro-title{margin:0;font:900 clamp(64px,12vw,132px)/1 "Frank Ruhl Libre",serif;color:var(--gold);text-shadow:0 4px 30px #000}
 .intro-sub{margin:0 0 18px;max-width:30ch;font-size:clamp(17px,2vw,20px);text-shadow:0 2px 10px #000}
-.start{font-size:20px;min-height:56px;padding:0 34px;box-shadow:0 0 0 6px #d9a84e33,0 10px 30px #000a}
+.start{font-size:20px;min-height:56px;padding:0 34px;box-shadow:0 0 0 6px #c4b0f533,0 10px 30px #000a}
 body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
 .top,.meter{transition:opacity .8s .6s}
 .qcard{transition:opacity .35s,transform .35s}
@@ -94,10 +94,10 @@ body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
 body.diving .marks{opacity:1}
 .mark{position:absolute;inset-inline:0;border-top:2px dashed #ece7dc2e;transition:border-color .4s}
 .mark span{position:absolute;inset-inline-end:18px;top:-24px;font-size:13px;color:#ece7dc80;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
-.mark.major{border-top-color:#d9a84e66}
-.mark.major span{color:#d9a84ecc;font-weight:700}
+.mark.major{border-top-color:#c4b0f566}
+.mark.major span{color:#c4b0f5cc;font-weight:700}
 body.diving .mark{border-top-color:#ece7dc59}
-body.diving .mark.major{border-top-color:#d9a84ea6}
+body.diving .mark.major{border-top-color:#c4b0f5a6}
 .dock.sinking .dock-in{max-width:380px;padding:12px 16px}
 .slide-in{animation:slideUp .6s cubic-bezier(.2,.8,.2,1) both,floaty 6.5s ease-in-out .6s infinite}
 @keyframes slideUp{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
@@ -139,7 +139,7 @@ summary .tag{color:var(--gold);font-weight:700}
 @media(prefers-reduced-motion:reduce){.strata,.pin{transition:none}.intro-screen{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px}
 .intro-title{margin:0;font:900 clamp(64px,12vw,132px)/1 "Frank Ruhl Libre",serif;color:var(--gold);text-shadow:0 4px 30px #000}
 .intro-sub{margin:0 0 18px;max-width:30ch;font-size:clamp(17px,2vw,20px);text-shadow:0 2px 10px #000}
-.start{font-size:20px;min-height:56px;padding:0 34px;box-shadow:0 0 0 6px #d9a84e33,0 10px 30px #000a}
+.start{font-size:20px;min-height:56px;padding:0 34px;box-shadow:0 0 0 6px #c4b0f533,0 10px 30px #000a}
 body.intro .top,body.intro .meter{opacity:0;pointer-events:none}
 .top,.meter{transition:opacity .8s .6s}
 .qcard{transition:opacity .35s,transform .35s}
@@ -179,23 +179,23 @@ body.hurry #bar{background:#e0574f}
 .f-h small{font-size:12px;font-weight:400;opacity:.8}
 .f-bands{list-style:none;margin:0;padding:0}
 .f-bands li{display:grid;grid-template-columns:28px 70px minmax(0,1fr);align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #ece7dc14;color:var(--dim);font-size:15px}
-.f-bands li.me{color:var(--ink);font-weight:700;background:#d9a84e14;border-radius:8px}
+.f-bands li.me{color:var(--ink);font-weight:700;background:#c4b0f514;border-radius:8px}
 .f-bands .bi{width:24px;height:24px;color:var(--gold)}
-.f-bands .bi.prole{color:#b9b2a3}
+.f-bands .bi.prole{color:var(--t-prole)}.f-bands .bi.bourgeois{color:var(--t-bourgeois)}.f-bands .bi.ruler{color:var(--t-ruler)}.f-bands .bi.parliament{color:var(--t-parliament)}.f-bands .bi.elite{color:var(--t-elite)}
 .f-bands .bi svg{width:100%;height:100%}
 .f-bands .br{color:var(--gold);font-weight:700;direction:ltr;text-align:right}
 .final #again{margin-top:18px}
 
 /* התשובה ששוקעת: תיבה כהה וזוהרת, הכיתוב בזהב זוהר, בלי השנה (השנה מופיעה רק במד) */
 .dock.sinking .sink-year{display:none!important}
-.dock.sinking .dock-in{max-width:max-content;min-width:200px;background:#070b12f0;border:1.5px solid #d9a84eb3;border-radius:12px;padding:8px 22px;
-  box-shadow:0 0 0 1px #000,0 0 22px #d9a84e55,0 0 60px #d9a84e22,0 14px 30px #000c}
+.dock.sinking .dock-in{max-width:max-content;min-width:200px;background:#070b12f0;border:1.5px solid #c4b0f5b3;border-radius:12px;padding:8px 22px;
+  box-shadow:0 0 0 1px #000,0 0 22px #c4b0f555,0 0 60px #c4b0f522,0 14px 30px #000c}
 .dock.sinking .dock-in::before{display:none}
 .dock.sinking input{border:none;background:transparent;padding:4px 0;font:700 22px/1.2 "Assistant",sans-serif;letter-spacing:.08em;color:#f3d48c;
-  text-shadow:0 0 6px #d9a84ecc,0 0 16px #d9a84e88;field-sizing:content;min-width:6ch;max-width:min(70vw,520px)}
+  text-shadow:0 0 6px #c4b0f5cc,0 0 16px #c4b0f588;field-sizing:content;min-width:6ch;max-width:min(70vw,520px)}
 .sink-gain{display:none}
 .dock.sinking .sink-gain{display:inline-flex;align-items:center;gap:5px;position:absolute;top:50%;right:calc(100% + 16px);translate:0 -50%;white-space:nowrap;
-  background:#0e1420e6;border:1px solid #d9a84e99;border-radius:999px;padding:5px 12px 5px 10px;color:var(--gold);font-weight:700;font-size:15px;direction:rtl;
+  background:#0e1420e6;border:1px solid #c4b0f599;border-radius:999px;padding:5px 12px 5px 10px;color:var(--gold);font-weight:700;font-size:15px;direction:rtl;
   animation:gainIn .5s .35s cubic-bezier(.3,1.6,.5,1) both}
 .sink-gain svg{width:13px;height:13px;flex:none}
 @keyframes gainIn{from{opacity:0;transform:translateX(14px) scale(.7)}to{opacity:1;transform:none}}
@@ -240,7 +240,7 @@ body.hurry #bar{background:#e0574f}
 .intro-shade{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 30% 24% at 50% 48%,#04060b99 0,#04060b40 60%,transparent 100%),linear-gradient(transparent 70%,#04060b 96%)}
 .start{animation:btnFloat 3.4s ease-in-out infinite}
-@keyframes btnFloat{0%,100%{translate:0 0;box-shadow:0 0 0 6px #d9a84e33,0 12px 30px #000a}50%{translate:0 -9px;box-shadow:0 0 0 9px #d9a84e22,0 0 34px #d9a84e66,0 22px 36px #000b}}
+@keyframes btnFloat{0%,100%{translate:0 0;box-shadow:0 0 0 6px #c4b0f533,0 12px 30px #000a}50%{translate:0 -9px;box-shadow:0 0 0 9px #c4b0f522,0 0 34px #c4b0f566,0 22px 36px #000b}}
 @media(prefers-reduced-motion:reduce){.intro-frame,.flick,.intro-stars circle,.start{animation:none!important}}
 
 /* עשן המדורה בשבט: עולה ונעלם לאט */
@@ -273,5 +273,10 @@ body.hurry #bar{background:#e0574f}
 
 /* התשובה ששוקעת: הכיתוב והזוהר בצבע של הדרגה */
 .dock.sinking input{color:var(--tc,#f3d48c)!important;-webkit-text-fill-color:var(--tc,#f3d48c);opacity:1;
-  text-shadow:0 0 6px color-mix(in srgb,var(--tc,#d9a84e) 80%,transparent),0 0 16px color-mix(in srgb,var(--tc,#d9a84e) 50%,transparent)}
-.dock.sinking .dock-in{border-color:color-mix(in srgb,var(--tc,#d9a84e) 75%,transparent);box-shadow:0 0 0 1px #000,0 0 22px color-mix(in srgb,var(--tc,#d9a84e) 35%,transparent),0 0 60px color-mix(in srgb,var(--tc,#d9a84e) 14%,transparent),0 14px 30px #000c}
+  text-shadow:0 0 6px color-mix(in srgb,var(--tc,#c4b0f5) 80%,transparent),0 0 16px color-mix(in srgb,var(--tc,#c4b0f5) 50%,transparent)}
+.dock.sinking .dock-in{border-color:color-mix(in srgb,var(--tc,#c4b0f5) 75%,transparent);box-shadow:0 0 0 1px #000,0 0 22px color-mix(in srgb,var(--tc,#c4b0f5) 35%,transparent),0 0 60px color-mix(in srgb,var(--tc,#c4b0f5) 14%,transparent),0 14px 30px #000c}
+
+/* מסך התוצאה: התיבה בצבע של הדרגה (מסגרת פנימית וזוהר) */
+.result::before{border-color:color-mix(in srgb,var(--tc,#c4b0f5) 70%,transparent)}
+.result{box-shadow:0 18px 40px #0009,0 0 40px color-mix(in srgb,var(--tc,#c4b0f5) 18%,transparent),inset 0 0 60px color-mix(in srgb,var(--tc,#c4b0f5) 8%,transparent)}
+.result .next{background:var(--gold)}

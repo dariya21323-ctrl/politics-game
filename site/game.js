@@ -20,6 +20,7 @@ const TIERS = {
   prole: { n: 'פרולטריון', f: 0, p: 0 }
 };
 const TIER_ORDER = ['elite', 'parliament', 'ruler', 'bourgeois'];
+const TIER_HEX = { prole: '#E0574F', bourgeois: '#5FBF77', ruler: '#5B9BE6', parliament: '#C9D1DA', elite: '#D9A84E' };   // צבע לכל דרגה
 
 // סמל לכל דרגה (SVG מקורי, בצבע זהב)
 const laurel = (() => {   // זר דפנה: שני ענפים שעולים מלמטה ונפתחים למעלה
@@ -35,11 +36,13 @@ const laurel = (() => {   // זר דפנה: שני ענפים שעולים מל�
 const ICONS = {
   elite: `${laurel}<path d="M32 22l3 6.2 6.8 1-4.9 4.8 1.2 6.8L32 37.6l-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z"/>`,
   parliament: `<rect x="31" y="3" width="2" height="8"/><path d="M33 3h7v4h-7z"/><path d="M16 22a16 13 0 0 1 32 0z"/><rect x="10" y="23" width="44" height="4" rx="1"/><rect x="14" y="29" width="5" height="20"/><rect x="24" y="29" width="5" height="20"/><rect x="35" y="29" width="5" height="20"/><rect x="45" y="29" width="5" height="20"/><rect x="8" y="51" width="48" height="6" rx="1.5"/>`,
-  ruler: `<path d="M9 46 5 17l14 11 13-17 13 17 14-11-4 29z"/><circle cx="5" cy="15" r="3.5"/><circle cx="32" cy="9" r="3.5"/><circle cx="59" cy="15" r="3.5"/><rect x="9" y="49" width="46" height="7" rx="2"/>`,
-  bourgeois: `<path d="M21 10h22l-1 30H22z"/><rect x="21.5" y="33" width="21" height="5" fill="#6b4f22"/><path d="M8 44c6-4 42-4 48 0 0 4-6 6-24 6S8 48 8 44z"/>`,
-  prole: `<g transform="rotate(-38 32 34)"><rect x="29" y="22" width="6" height="38" rx="2"/><path d="M16 10h30a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H16l-7-7z"/></g>`
+  ruler: `<path d="M9 46 5 17l14 11 13-17 13 17 14-11-4 29z"/><circle cx="5" cy="15" r="3.5"/><circle cx="32" cy="9" r="3.5"/><circle cx="59" cy="15" r="3.5"/><rect x="9" y="49" width="46" height="7" rx="2"/><circle cx="20" cy="52.5" r="2" fill="#00000066"/><circle cx="32" cy="52.5" r="2.4" fill="#ffffff88"/><circle cx="44" cy="52.5" r="2" fill="#00000066"/><path d="M32 30l4 6-4 6-4-6z" fill="#ffffff66"/>`,
+  bourgeois: `<path d="M20 9q12-3 24 0l-2 31H22z"/><rect x="21.5" y="31" width="21" height="6" fill="#00000059"/><path d="M8 44c6-5 42-5 48 0 0 5-6 7-24 7S8 49 8 44z"/><path d="M25 12q2 12 0 18" stroke="#ffffff55" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  prole: `<g transform="rotate(-38 32 34)"><rect x="29" y="22" width="6" height="38" rx="2"/><path d="M29 50h6v3h-6zM29 55h6v3h-6z" fill="#00000040"/><path d="M16 10h30a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H16l-7-7z"/><path d="M18 13h26" stroke="#ffffff55" stroke-width="2" stroke-linecap="round"/></g>`
 };
-const iconSvg = k => `<svg viewBox="0 0 64 64" fill="currentColor" stroke="currentColor" stroke-width="0">${ICONS[k]}</svg>`;
+// ברק עדין על הסמל: אותן צורות בלבן שקוף שנעלם כלפי מטה
+const SHINE = k => `<g fill="url(#shine)" style="mix-blend-mode:screen">${ICONS[k].replace(/ fill="[^"]*"/g, '')}</g>`;
+const iconSvg = k => `<svg viewBox="0 0 64 64" fill="currentColor" stroke="currentColor" stroke-width="0"><defs><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${ICONS[k]}${SHINE(k)}</svg>`;
 
 // אנימציית כניסה מלמטה
 function slideIn(el) { el.classList.remove('slide-in'); void el.offsetWidth; el.classList.add('slide-in'); }
@@ -221,6 +224,7 @@ function showResult(T, from, to, key) {
   $('result').style.setProperty('--iy', ((rc.top + rc.height / 2) - (ic.top + ic.height / 2)) + 'px');   // המרחק ממקום הסמל למרכז הכרטיס
   $('result').classList.add('staged');
   $('rankIcon').innerHTML = iconSvg(key); $('rankIcon').className = 'rank-icon ' + key;
+  $('result').style.setProperty('--tc', `var(--t-${key})`);   // הסמל והתיבה בצבע הדרגה
   $('rank').textContent = T.n; $('rank').className = 'rank tc-' + key;
   $('pts').textContent = `+${T.p} נקודות`;
   $('moved').textContent = T.f > 0 ? `התקדמת מ־${fmtYear(yearAt(from))} ל־${fmtYear(yearAt(to))}` : 'נשארת במקום';
@@ -286,8 +290,8 @@ function drawFinal() {
   const sx = X(Math.min(score, MAX_SCORE)), sy = base - pdf(Math.min(score, MAX_SCORE)) * 105;
   let ticks = '';
   for (let v = 0; v <= MAX_SCORE; v += W < 420 ? 200 : 100) ticks += `<line x1="${X(v)}" x2="${X(v)}" y1="${base}" y2="${base + 5}" stroke="#ece7dc44"/><text x="${X(v)}" y="${base + 20}" class="ax">${v}</text>`;
-  $('fDist').innerHTML = `<defs><linearGradient id="dfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a84e" stop-opacity=".35"/><stop offset="1" stop-color="#d9a84e" stop-opacity="0"/></linearGradient></defs>
-    <path d="${line}L${x1} ${base}L${x0} ${base}z" fill="url(#dfill)"/><path d="${line}" fill="none" stroke="#d9a84e" stroke-width="2.5"/>
+  $('fDist').innerHTML = `<defs><linearGradient id="dfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b0f5" stop-opacity=".35"/><stop offset="1" stop-color="#c4b0f5" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line}L${x1} ${base}L${x0} ${base}z" fill="url(#dfill)"/><path d="${line}" fill="none" stroke="#c4b0f5" stroke-width="2.5"/>
     <line x1="${x0}" x2="${x1}" y1="${base}" y2="${base}" stroke="#ece7dc33"/>${ticks}
     <line x1="${sx}" x2="${sx}" y1="${sy}" y2="${base}" stroke="#e0574f" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="6" fill="#e0574f"/>
     <text x="${sx}" y="${base + 38}" class="you">את</text>`;
@@ -301,8 +305,8 @@ function drawFinal() {
   const n = Math.max(log.length, 7), colX = i => lx1 - 20 - i * (lx1 - lx0 - 40) / (n - 1);
   log.forEach((l, i) => {
     const x = colX(i), y = top + levels.indexOf(l.tierKey) * gap, prole = l.tierKey === 'prole';
-    g += `<line x1="${x}" x2="${x}" y1="0" y2="${y}" stroke="${prole ? '#b9b2a3' : '#d9a84e'}" stroke-opacity=".45" stroke-width="1.5"/>`;
-    g += `<g transform="translate(${x - 15} ${y - 15}) scale(${30 / 64})" fill="${prole ? '#b9b2a3' : '#d9a84e'}">${ICONS[l.tierKey]}</g>`;
+    g += `<line x1="${x}" x2="${x}" y1="0" y2="${y}" stroke="${TIER_HEX[l.tierKey]}" stroke-opacity=".45" stroke-width="1.5"/>`;
+    g += `<g transform="translate(${x - 15} ${y - 15}) scale(${30 / 64})" fill="${TIER_HEX[l.tierKey]}">${ICONS[l.tierKey]}${SHINE(l.tierKey)}</g>`;
   });
   for (let i = 0; i < n; i++) g += `<text x="${colX(i)}" y="${top + 4 * gap + 34}" class="ax">${i + 1}</text>`;
   $('fLog').innerHTML = g;

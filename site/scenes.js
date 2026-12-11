@@ -358,6 +358,37 @@ window.SCENES = {};
   ${tuft(120, 910, 2.2, 1)}${tuft(460, 920, 1.8, -1)}${tuft(1120, 915, 2, 1)}${tuft(1480, 905, 2.4, -1)}${tuft(820, 930, 1.6, 1)}
 </svg>`;
   };
+
+  // ---------- תמונות זמניות (placeholders) לכל התקופות אחרי מצב הטבע ----------
+  // הציורים של השבט והכפר נשמרו ב־SCENE_DRAFTS, אבל דריה לא אהבה אותם, אז בינתיים יש תמונה זמנית.
+  window.SCENE_DRAFTS = { tribe: SCENES[1], villageA: SCENES['2a'], villageB: SCENES[2] };
+  delete SCENES['2a'];
+  const ERA_PH = [
+    null,
+    ['שבט', '#4a2614', '#d9773a', `<path d="M640 760L800 520L960 760z"/><path d="M780 520l-30 -40M820 520l30 -40M800 520v-44" stroke="currentColor" stroke-width="10"/><path d="M1060 760q-30-60 10-110q-4 40 20 50q10-30 0-60q50 50 30 120z"/>`],
+    ['כפר', '#4b4120', '#e0b050', `<path d="M520 760v-120h150v120zM690 760v-160h180v160zM890 760v-110h140v110z"/><path d="M500 640l95-70 95 70zM1050 650l-80-80-80 80z"/><rect x="1060" y="620" width="60" height="140"/><path d="M1050 622L1090 570L1130 622z"/>`],
+    ['עיר', '#5a4630', '#e0a060', `<path d="M480 760V600h60v-40h40v40h80v-40h40v40h80v-40h40v40h80v-40h40v40h60v160z"/><path d="M700 600l100-80 100 80z" opacity=".7"/><rect x="760" y="440" width="80" height="80" opacity=".7"/><path d="M745 440h110l-55-50z" opacity=".7"/>`],
+    ['ממלכה', '#3b3e48', '#c9b27a', `<path d="M560 760V560h60v-40h30v40h30v-40h30v40h30v-40h30v40h60v200z"/><path d="M640 520V380h-20l40-60 40 60h-20v140z"/><path d="M880 520V420h-20l40-60 40 60h-20v100z"/><rect x="760" y="660" width="80" height="100" rx="40" fill="#00000066"/><path d="M790 330v-60l40 14-40 14" />`],
+    ['דיקטטורה', '#2b2c2e', '#c0392b', `<rect x="520" y="440" width="560" height="320"/><rect x="600" y="460" width="70" height="260" fill="#8e1d18"/><rect x="930" y="460" width="70" height="260" fill="#8e1d18"/><rect x="700" y="600" width="200" height="30"/><path d="M800 600v-80" stroke="currentColor" stroke-width="14"/><circle cx="800" cy="500" r="22"/><path d="M812 520l40-50" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>`],
+    ['פרלמנט', '#1e4057', '#8fbfdf', `<path d="M640 560a160 120 0 0 1 320 0z"/><rect x="600" y="556" width="400" height="22"/>${[620, 690, 760, 830, 900, 950].map(x => `<rect x="${x}" y="584" width="30" height="150"/>`).join('')}<rect x="570" y="734" width="460" height="26"/><path d="M800 440v-60l40 14-40 14"/>`],
+    ['ראש ממשלה', '#22305e', '#9fb4ff', `<rect x="620" y="400" width="360" height="360"/>${Array.from({ length: 24 }, (_, k) => `<rect x="${650 + (k % 6) * 54}" y="${430 + Math.floor(k / 6) * 70}" width="30" height="40" fill="#00000055"/>`).join('')}<rect x="740" y="660" width="120" height="100" fill="#00000077"/><path d="M800 400v-80l50 18-50 18"/>`],
+    ['השליט הקפיטליסטי', '#3c1352', '#ff6bd5', `${[[480, 140, 320], [620, 120, 460], [740, 150, 560], [890, 120, 420], [1010, 130, 500]].map(([x, w, h]) => `<rect x="${x}" y="${760 - h}" width="${w}" height="${h}"/>`).join('')}<path d="M815 200v-60" stroke="currentColor" stroke-width="8"/>`]
+  ];
+  for (let k = 1; k < ERA_PH.length; k++) {
+    const [name, c, light, art] = ERA_PH[k];
+    SCENES[k] = () => `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ph${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020403"/><stop offset=".3" stop-color="${c}" stop-opacity=".7"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="#020403"/></linearGradient>
+    <radialGradient id="phl${k}" cx="800" cy="620" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${light}" stop-opacity=".28"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#ph${k})"/>
+  <rect width="1600" height="1000" fill="url(#phl${k})"/>
+  <g fill="#0a0c12" color="#0a0c12" opacity=".85">${art}</g>
+  <path d="M-20 760Q500 748 800 756T1620 752V1000H-20z" fill="#08090c"/>
+  <text x="800" y="880" text-anchor="middle" font-family="Frank Ruhl Libre, serif" font-weight="900" font-size="120" fill="#ffffff" opacity=".07">${name}</text>
+  <text x="800" y="930" text-anchor="middle" font-family="Assistant, sans-serif" font-size="22" fill="#ffffff" opacity=".35">תמונה זמנית</text>
+</svg>`;
+  }
 }
 
 // ---------- מסך הפתיחה: קולאז' של שלטונות וקהילות ----------
