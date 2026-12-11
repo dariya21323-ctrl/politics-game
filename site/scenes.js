@@ -2,7 +2,7 @@
 // סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3), ממלכה (4), דיקטטורה (5) ופרלמנט (6). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0', 7: '#142250' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0', 7: '#142250', 8: '#0a0418' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -962,6 +962,77 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: 
     <path d="M-50 -170h90v50h-90z" fill="#20242e"/><path d="M-80 -160h30v30h-30z" fill="#14161e"/><circle cx="-84" cy="-145" r="12" fill="#3a4258"/>
     <circle class="pm-blink" cx="30" cy="-162" r="4" fill="#ff3a3a"/></g>
   ${lamp(60)}${lamp(1500)}
+</svg>`;
+  };
+
+
+  // ---------- השליט הקפיטליסטי (בונוס): לילה של ניאון, סגול וורוד ותכלת. גורדי שחקים עם קצוות ניאון,
+  // מסכי ענק, פס מניות רץ, שלטים של תאגידים מומצאים, והפרלמנט קטנטן בין המגדלים.
+  // זז: פס המניות, גרף שעולה ויורד, ספינת אוויר עם פרסומת, אנשים ממהרים עם תיקים, מכונית ספורט, ניאון שמהבהב לאט ----------
+  function kpSuit(s, suit, bag) {
+    return `<g transform="scale(${s})"><g class="tb-step"><path d="M-6 -52l-5 52h8l5-52z" fill="#0e0a16"/></g><g class="tb-step tb-alt"><path d="M0 -52l5 52h8l-5-52z" fill="#0e0a16"/></g>
+      <path d="M-14 -108q14-8 28 0l4 58h-36z" fill="${suit}"/><path d="M-14 -108q14-8 28 0l4 58h-36z" fill="url(#kpShade)"/><circle cx="0" cy="-120" r="11" fill="url(#kpSkin)"/>
+      <rect x="-30" y="-62" width="20" height="16" rx="2" fill="${bag}"/><path d="M-24 -62v-4h8v4" stroke="${bag}" stroke-width="2" fill="none"/></g>`;
+  }
+
+  SCENES[8] = () => {
+    seed = 211;
+    let towers = '';
+    const tower = (x, w, top, edge, dens) => {
+      let t = `<rect x="${x}" y="${top}" width="${w}" height="${830 - top}" fill="url(#kpTower)"/>`;
+      for (let yy = top + 16; yy < 810; yy += 22) for (let xx = x + 8; xx < x + w - 10; xx += 16)
+        if (rnd() < dens) t += `<rect x="${xx}" y="${yy}" width="9" height="12" fill="${rnd() < 0.7 ? '#bfe8ff' : '#ffd0f0'}" opacity="${(0.25 + rnd() * 0.5).toFixed(2)}"/>`;
+      t += `<path d="M${x} 830V${top}h${w}V830" stroke="${edge}" stroke-width="3" fill="none" class="kp-neon" style="animation-delay:${(-rnd() * 8).toFixed(1)}s"/>`;
+      return t;
+    };
+    towers += tower(-20, 150, 300, '#ff4fd8', 0.35) + tower(130, 170, 170, '#4ff0ff', 0.4) + tower(300, 220, 240, '#b07aff', 0.3);
+    towers += tower(1080, 220, 200, '#4ff0ff', 0.35) + tower(1300, 170, 120, '#ff4fd8', 0.4) + tower(1470, 160, 280, '#b07aff', 0.35);
+    // מגדל מרכזי ענק עם צריח
+    let mega = `<path d="M680 830V110l120 -50l120 50V830z" fill="url(#kpMega)"/>`;
+    for (let yy = 130; yy < 810; yy += 20) for (let xx = 694; xx < 906; xx += 18)
+      if (rnd() < 0.5) mega += `<rect x="${xx}" y="${yy}" width="10" height="11" fill="#ffe6a8" opacity="${(0.3 + rnd() * 0.55).toFixed(2)}"/>`;
+    mega += `<path d="M680 830V110l120 -50l120 50V830" stroke="#ffd36a" stroke-width="3" fill="none"/><path d="M800 60V-20" stroke="#ffd36a" stroke-width="5"/><circle class="pm-blink" cx="800" cy="-22" r="6" fill="#ff3a5a"/>`;
+    const items = [['מגה־קורפ', '+3.2%', 1], ['זהב־טק', '−1.4%', 0], ['פלוס בנק', '+0.8%', 1], ['אוויר בע״מ', '+5.1%', 1], ['שוקו־נט', '−2.7%', 0], ['כוכב נדל״ן', '+1.9%', 1], ['דאטה־מקס', '−0.6%', 0], ['טופ־סחר', '+4.4%', 1]];
+    const tick = (off) => items.map(([n, v, up], i) => `<text x="${off + i * 280 + 260}" y="0" font-family="Assistant, sans-serif" font-weight="800" font-size="24" fill="#f4f0ff" text-anchor="start">${n} <tspan fill="${up ? '#4fff9a' : '#ff5a6a'}">${up ? '▲' : '▼'} ${v}</tspan></text>`).join('');
+    const chart = 'M0 120L30 96L60 104L90 70L120 84L150 50L180 62L210 30L240 44L270 14';
+    const dwarf = `<g transform="translate(990 830)"><path d="M-46 0v-34h92v34z" fill="#e8e2d6"/><path d="M-50 -34h100v-5h-100z" fill="#d0cabe"/><path d="M-22 -39q22-40 44 0z" fill="#7ab8a4"/><path d="M0 -59v-14" stroke="#d0cabe" stroke-width="2"/>${[-34, -20, -6, 8, 22].map(x => `<rect x="${x}" y="-30" width="5" height="26" fill="#c8c2b6"/>`).join('')}</g>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="kpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0418"/><stop offset=".45" stop-color="#2a0a46"/><stop offset=".75" stop-color="#6a1a6a"/><stop offset=".85" stop-color="#a03a7a"/></linearGradient>
+    <linearGradient id="kpTower" x1="0" x2="1"><stop offset="0" stop-color="#1e1438"/><stop offset="1" stop-color="#0c0820"/></linearGradient>
+    <linearGradient id="kpMega" x1="0" x2="1"><stop offset="0" stop-color="#2a2040"/><stop offset=".5" stop-color="#1a1430"/><stop offset="1" stop-color="#0a0818"/></linearGradient>
+    <linearGradient id="kpStreet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1640"/><stop offset="1" stop-color="#0a0614"/></linearGradient>
+    <linearGradient id="kpSkin" x1="0" x2="1"><stop offset="0" stop-color="#e8b890"/><stop offset="1" stop-color="#9a6a48"/></linearGradient>
+    <linearGradient id="kpShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+    <radialGradient id="kpGlow"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".35"/><stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/></radialGradient>
+    <clipPath id="kpTickClip"><rect x="684" y="318" width="232" height="40"/></clipPath>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#kpSky)"/>
+  <ellipse cx="800" cy="840" rx="900" ry="220" fill="url(#kpGlow)"/>
+  <g transform="translate(0 150)"><g class="kp-blimp"><g class="pm-hover">
+    <ellipse cx="0" cy="0" rx="140" ry="40" fill="#c8c0d8"/><ellipse cx="0" cy="-10" rx="126" ry="20" fill="#fff" opacity=".25"/><path d="M124 -6l38 -26v60l-38 -24z" fill="#a8a0b8"/><rect x="-24" y="36" width="48" height="14" rx="4" fill="#5a5070"/>
+    <rect x="-104" y="-17" width="208" height="34" rx="6" fill="#ff4fd8"/><text x="0" y="9" text-anchor="middle" font-family="Assistant, sans-serif" font-weight="900" font-size="24" fill="#fff">מבצע! קנו עכשיו</text></g></g></g>
+  ${towers}
+  ${mega}
+  <rect x="684" y="318" width="232" height="40" fill="#08060e"/>
+  <g clip-path="url(#kpTickClip)"><g transform="translate(684 346)"><g class="kp-tick">${tick(0)}${tick(-2240)}</g></g></g>
+  <path d="M684 318h232M684 358h232" stroke="#4ff0ff" stroke-width="2"/>
+  <g transform="translate(330 300)"><rect x="-8" y="-8" width="306" height="166" rx="6" fill="#08060e" stroke="#4ff0ff" stroke-width="3"/>
+    <path d="M10 140H280M10 100H280M10 60H280M10 20H280" stroke="#4ff0ff" stroke-opacity=".15"/>
+    <g transform="translate(10 0)"><path class="kp-chart" d="${chart}" stroke="#4fff9a" stroke-width="5" fill="none" stroke-linejoin="round"/></g>
+    <text x="280" y="166" dy="-12" text-anchor="start" font-family="Assistant, sans-serif" font-weight="800" font-size="18" fill="#4ff0ff" opacity=".8">מדד הכסף</text></g>
+  <g transform="translate(1110 260)" class="kp-neon"><rect width="160" height="70" rx="10" fill="#140a24" stroke="#ff4fd8" stroke-width="4"/><text x="80" y="47" text-anchor="middle" font-family="Assistant, sans-serif" font-weight="900" font-size="30" fill="#ff8ae6">מגה־קורפ</text></g>
+  <g transform="translate(1330 420)" class="kp-neon" style="animation-delay:-3s"><rect width="110" height="60" rx="10" fill="#140a24" stroke="#4ff0ff" stroke-width="4"/><text x="55" y="41" text-anchor="middle" font-family="Assistant, sans-serif" font-weight="900" font-size="26" fill="#8af6ff">זהב־טק</text></g>
+  <g transform="translate(150 460)" class="kp-neon" style="animation-delay:-5s"><rect width="120" height="60" rx="10" fill="#140a24" stroke="#ffd36a" stroke-width="4"/><text x="60" y="41" text-anchor="middle" font-family="Assistant, sans-serif" font-weight="900" font-size="26" fill="#ffe6a8">פלוס בנק</text></g>
+  ${dwarf}
+  <path d="M-20 830H1620V1000H-20z" fill="url(#kpStreet)"/>
+  <path d="M-20 830H1620" stroke="#ff4fd8" stroke-width="2" opacity=".5"/>
+  <path d="M780 840h40l30 160h-100zM300 840h10l-20 160h-30zM1260 840h10l40 160h-30z" fill="#ffd36a" opacity=".06"/>
+  <g transform="translate(0 900)"><g class="kp-car"><path d="M0 0h190v-18q-10-8-40-10l-34-22h-70l-30 20q-14 4-16 30z" fill="#e8304a"/><path d="M52 -46h60l26 18h-100z" fill="#2a1a3a"/><circle cx="40" cy="0" r="14" fill="#0a0612"/><circle cx="150" cy="0" r="14" fill="#0a0612"/><circle cx="186" cy="-16" r="5" fill="#fff4c0"/><path d="M190 -16l90 -12v24z" fill="#fff4c0" opacity=".16"/></g></g>
+  <g transform="translate(1050 960)"><g class="ct-walkL">${kpSuit(1.05, '#2a2a3a', '#3a2418')}</g></g>
+  <g transform="translate(1250 940)"><g class="ct-walkL ct-slow">${kpSuit(0.95, '#4a3a5a', '#1a1a22')}</g></g>
+  <g transform="translate(350 975)"><g class="ct-walkR">${kpSuit(1.1, '#1e2a3a', '#5a3a22')}</g></g>
+  <g transform="translate(560 950)"><g class="ct-walkR" style="animation-duration:40s;animation-delay:-20s">${kpSuit(1, '#3a2a2a', '#14141a')}</g></g>
 </svg>`;
   };
 

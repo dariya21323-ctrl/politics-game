@@ -456,3 +456,16 @@ body.summary .play{padding-block:24px}
 .pm-gest{animation:pmGest 2.6s ease-in-out infinite alternate}
 @keyframes pmGest{0%{transform:rotate(18deg)}100%{transform:rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){.pm-heli,.pm-hover,.pm-rotor,.pm-cars,.pm-siren,.pm-blink,.pm-gest{animation:none}}
+
+/* השליט הקפיטליסטי: פס מניות, גרף, ספינת אוויר, מכונית, ניאון שנושם לאט */
+.kp-tick{animation:kpTick 80s linear infinite}
+@keyframes kpTick{from{transform:translateX(0)}to{transform:translateX(2240px)}}
+.kp-chart{stroke-dasharray:420;animation:kpChart 9s ease-in-out infinite}
+@keyframes kpChart{0%{stroke-dashoffset:420}60%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-420}}
+.kp-blimp{animation:kpBlimp 90s linear infinite;animation-delay:-35s}
+@keyframes kpBlimp{from{transform:translateX(-250px)}to{transform:translateX(1850px)}}
+.kp-car{animation:kpCar 16s linear infinite}
+@keyframes kpCar{0%{transform:translateX(-400px)}60%,100%{transform:translateX(2000px)}}
+.kp-neon{animation:kpNeon 8s ease-in-out infinite}
+@keyframes kpNeon{0%,100%{opacity:1}50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.kp-tick,.kp-chart,.kp-blimp,.kp-car,.kp-neon{animation:none}}
