@@ -327,3 +327,13 @@ body.summary .meter,body.summary .top{opacity:0;pointer-events:none}
 .pip.t-bourgeois{background:var(--t-bourgeois);border-color:var(--t-bourgeois)}
 .pip.t-prole{background:var(--t-prole);border-color:var(--t-prole);opacity:.75}
 @media(prefers-reduced-motion:reduce){.pip.cur{animation:none}}
+
+/* ---------- הכותרת והריבועים תמיד למעלה; השאלה ותיבת התשובה באמצע המסך ---------- */
+.top{position:fixed;top:0;inset-inline:var(--mw);z-index:4;padding-block:10px 4px}
+.top .meta{display:none}
+.play{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-block:96px}
+.game{padding-block:0}
+.dock{position:relative;inset:auto;bottom:auto;padding:0;z-index:3}
+#qCard:not([hidden]) ~ .dock[hidden]{display:block;visibility:hidden}   /* שומר מקום, כדי שהשאלה לא תקפוץ כשהתיבה מופיעה */
+body.summary .play{padding-block:24px}
+@media(max-width:700px){.play{padding-block:92px 40px;gap:12px}.top h1{font-size:28px}}
