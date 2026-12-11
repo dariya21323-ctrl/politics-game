@@ -2,7 +2,7 @@
 // סצנות מלאות: מצב הטבע (0) ושבט (1). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#070a16' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -141,66 +141,7 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#070a16' };
     return `<path d="${d}V1000H-20z" fill="${fill}"/>`;
   }
 
-  SCENES[1] = () => {
-    seed = 31;
-    let stars = '';
-    for (let i = 0; i < 40; i++) stars += `<circle cx="${rnd() * 1600}" cy="${40 + rnd() * 220}" r="${0.5 + rnd() * 1.1}" fill="#fff" opacity="${0.12 + rnd() * 0.4}"/>`;
-    const FX = 800, FY = 770;
-    // מעגל האנשים: מאחורי האש עומדים, מלפנים יושבים
-    let back = '';
-    for (const [dx, s, f, pose] of [[-260, 0.62, 1, 0], [-170, 0.66, 1, 2], [-80, 0.6, 1, 0], [90, 0.63, -1, 0], [190, 0.66, -1, 2]]) back += stander(FX + dx, FY - 30, s, f, pose);
-    let rocks = '';
-    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; rocks += `<ellipse cx="${FX + Math.cos(a) * 62}" cy="${FY + Math.sin(a) * 14}" rx="14" ry="8" fill="#2a2018"/>`; }
-    let grass = '';
-    for (let i = 0; i < 16; i++) grass += tuft(rnd() * 1600, 640 + rnd() * 60, 0.5 + rnd() * 0.4, rnd() < 0.5 ? 1 : -1);
-    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs>
-    <linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#020403"/><stop offset=".12" stop-color="#0a0f22"/><stop offset=".38" stop-color="#1d2148"/><stop offset=".52" stop-color="#4a3358"/><stop offset=".62" stop-color="#b0604a"/><stop offset=".68" stop-color="#e09a5c"/>
-    </linearGradient>
-    <radialGradient id="tsun" cx="1120" cy="640" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
-    <radialGradient id="tglow" cx="${FX}" cy="${FY}" r="520" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff9a3c" stop-opacity=".55"/><stop offset=".35" stop-color="#d4541c" stop-opacity=".18"/><stop offset="1" stop-color="#d4541c" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="hide" x1="0" x2="1"><stop offset=".2" stop-color="#3a2a1c"/><stop offset=".55" stop-color="#6b4a2c"/><stop offset="1" stop-color="#8a5a30"/></linearGradient>
-    <linearGradient id="smoke" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8a7a6a" stop-opacity=".35"/><stop offset="1" stop-color="#8a7a6a" stop-opacity="0"/></linearGradient>
-  </defs>
-  <rect width="1600" height="1000" fill="url(#tsky)"/>
-  ${stars}
-  <path d="M380 150a26 26 0 1 0 22 40a20 20 0 1 1 -22 -40z" fill="#e8e2cf" opacity=".55"/>
-  <rect width="1600" height="1000" fill="url(#tsun)"/>
-  ${ridge(600, 120, '#3a3050', 7)}
-  ${ridge(630, 90, '#2a2236', 10)}
-  ${ridge(660, 60, '#1c1722', 13)}
-  <path d="M-20 660Q400 640 800 652T1620 650V1000H-20z" fill="#18130f"/>
-  ${grass}
-  <rect width="1600" height="1000" fill="url(#tglow)" class="glow"/>
-  ${hut(250, 720, 220, 230, true)}${hut(430, 700, 170, 180, false)}
-  ${hut(1340, 722, 230, 240, true)}${hut(1170, 700, 160, 170, false)}
-  <!-- עמוד מגולף: סמל של השבט -->
-  <rect x="1010" y="560" width="26" height="170" fill="#3a2616"/>
-  <path d="M1006 560h34l-6-18h-22z" fill="#4a3220"/>
-  <path d="M1014 590h18M1014 620l9 10 9-10M1014 660h18M1018 690a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" stroke="#c9944c" stroke-width="3" fill="none" opacity=".7"/>
-  <!-- מתקן ייבוש עם עורות -->
-  <path d="M560 700v-90M660 700v-90M552 616h116" stroke="#2a1c12" stroke-width="6" stroke-linecap="round"/>
-  <path d="M572 618h36v48h-36z M620 618h34v40h-34z" fill="#5a3a22" opacity=".9"/>
-  <ellipse cx="${FX}" cy="${FY + 6}" rx="300" ry="46" fill="#ff8a3a" opacity=".1"/>
-  ${back}
-  <path class="smoke" d="M${FX - 10} ${FY - 60}q-30 -80 10 -160t-10 -200h40q-30 100 10 200t-10 160z" fill="url(#smoke)"/>
-  ${rocks}
-  <g class="fire" transform="translate(${FX} ${FY}) scale(1.35)">
-    <path d="M-46 4l88-18M-40-14l84 16M-30 6l60-26" stroke="#2a1a10" stroke-width="10" stroke-linecap="round"/>
-    <path class="f1" d="M0 0C-34-4-30-40-12-62C-14-40 0-36 2-56C10-38 28-30 22-12C18 0 10 2 0 0z" fill="url(#flame)"/>
-    <path class="f2" d="M-4 0C-22-6-18-28-6-40C-4-26 6-24 8-34C16-20 18-8 10-2z" fill="#ffe3a0"/>
-    <circle class="e1" cx="6" cy="-70" r="2" fill="#ffb15c"/><circle class="e2" cx="-10" cy="-60" r="1.6" fill="#ffb15c"/><circle class="e3" cx="14" cy="-54" r="1.4" fill="#ffd27a"/>
-  </g>
-  ${stander(FX + 300, FY + 40, 0.86, -1, 1)}
-  ${sitter(FX - 190, FY + 46, 0.95, 1)}${sitter(FX - 330, FY + 60, 1.05, 1)}${sitter(FX + 170, FY + 50, 0.95, -1)}
-  <path d="M-20 900Q500 870 800 888T1620 880V1000H-20z" fill="#0a0806"/>
-  ${tuft(160, 905, 2.2, 1)}${tuft(420, 915, 1.8, -1)}${tuft(1180, 912, 2, 1)}${tuft(1450, 900, 2.4, -1)}${tuft(780, 925, 1.6, 1)}
-  <ellipse cx="300" cy="930" rx="70" ry="26" fill="#14100c"/><ellipse cx="1320" cy="935" rx="90" ry="30" fill="#14100c"/>
-</svg>`;
-  };
+
 
   // ---------- כפר, אפשרות א (6,000 לפנה״ס): בוקר, בתי בוץ, שדות חיטה, ממגורה, ומועצת זקנים מתחת לעץ ----------
   // דמות ביום: גלימה פשוטה בצבע אדמה. pose: 0 עומדת, 1 מעדר, 2 כד על הראש, 3 יושבת, 4 מדברת (יד מורמת)
@@ -363,7 +304,7 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#070a16' };
 
   // ---------- תמונות זמניות (placeholders) לכל התקופות אחרי מצב הטבע ----------
   // הציורים של השבט והכפר נשמרו ב־SCENE_DRAFTS, אבל דריה לא אהבה אותם, אז בינתיים יש תמונה זמנית.
-  window.SCENE_DRAFTS = { tribe: SCENES[1], villageA: SCENES['2a'], villageB: SCENES[2] };
+  window.SCENE_DRAFTS = { villageA: SCENES['2a'], villageB: SCENES[2] };
   delete SCENES['2a'];
   const ERA_PH = [
     null,
@@ -436,7 +377,7 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#070a16' };
   }
   const TB_SITTERS = (FX, FY) => `${sitter(FX - 170, FY + 6, 1, 1)}${sitter(FX + 175, FY + 8, 1.05, -1)}${sitter(FX - 95, FY + 40, 1.15, 1)}`;
 
-  SCENES[1] = () => {
+  const tribeEvening = () => {
     seed = 31;
     let stars = '';
     for (let i = 0; i < 40; i++) stars += `<circle cx="${rnd() * 1600}" cy="${rnd() * 180}" r="${0.6 + rnd() * 1.1}" fill="#fff" opacity="${0.15 + rnd() * 0.45}"/>`;
@@ -491,6 +432,73 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#070a16' };
   <path d="M-20 860Q500 830 800 850T1620 845V1000H-20z" fill="#050303"/>
   ${rock(80, 900, 420, '#030202')}${rock(1540, 905, 460, '#030202')}${rock(330, 880, 140, '#050303')}
   ${tuft(FX - 260, 880, 2.1, 1)}${tuft(FX + 270, 885, 2.2, -1)}${tuft(FX - 30, 905, 1.7, 1)}${tuft(FX + 600, 872, 2.3, -1)}${tuft(FX - 620, 874, 2.3, 1)}
+</svg>`;
+  };
+  window.SCENE_DRAFTS.tribeEvening = tribeEvening;   // גרסת הערב: דריה רצתה שונה יותר מהיער
+
+  // דייג עומד בנהר עם חנית (הידיים והחנית זזות)
+  function tbFisher(s) {
+    return `<g transform="scale(${s})" fill="url(#rimT)">
+      <path d="M-8 -62l-6 62h9l5-62zM2 -62l6 62h9l-7-62z"/>
+      <path d="M-16 -114q16-10 32 0l4 54h-40z"/><circle cx="2" cy="-128" r="13"/>
+      <g class="tb-fish"><path d="M-2 -104l40 26l-4 6l-40-24z"/><path d="M8 -160l60 190" stroke="#2a1a10" stroke-width="4"/></g>
+    </g>`;
+  }
+  // אישה ליד אש בישול, כורעת
+  function tbCook(s) {
+    return `<g transform="scale(${s})" fill="url(#rimT)"><circle cx="-6" cy="-70" r="12"/><path d="M-20 -58q14-8 28 2l12 40l-20 16h-30l6-22z"/><path d="M4 -44l26 14l-3 6l-26-12z"/></g>`;
+  }
+
+  SCENES[1] = () => {
+    seed = 31;
+    const ridge = (y, amp, fill, step) => { let d = `M-20 ${y}`; for (let x = 0; x <= 1660; x += step) { const pk = y - amp * (0.35 + rnd() * 0.65); d += `L${x - step * (0.3 + rnd() * 0.4)} ${pk}L${x} ${y - amp * rnd() * 0.25}`; } return `<path d="${d}V1000H-20z" fill="${fill}"/>`; };
+    const hills = (y, amp, fill, step) => { let d = `M-20 ${y}`; for (let x = 0; x <= 1700; x += step) d += `Q${x - step / 2} ${y - amp * (0.5 + rnd() * 0.5)} ${x} ${y - amp * rnd() * 0.3}`; return `<path d="${d}V1000H-20z" fill="${fill}"/>`; };
+    const reeds = (x, y, sc, flip) => { let d = ''; for (let k = 0; k < 9; k++) { const bx = (k - 4) * 5, h = 70 + rnd() * 70, tx = bx + (rnd() - 0.3) * 30; d += `M${bx - 2} 0Q${(bx + tx) / 2} ${-h / 2} ${tx} ${-h}Q${(bx + tx) / 2 + 3} ${-h / 2} ${bx + 2} 0z`; } return `<path transform="translate(${x} ${y}) scale(${sc * flip} ${sc})" d="${d}" fill="#2c4422"/>`; };
+    let shim = '';
+    for (let k = 0; k < 14; k++) { const y = 700 + k * 22 + rnd() * 10, w = 20 + k * 5, x = 790 + (rnd() - 0.5) * (80 + k * 30); shim += `<path class="tb-shim" style="animation-delay:${(-rnd() * 4).toFixed(2)}s" d="M${x} ${y}h${w}" stroke="#eaf6ff" stroke-width="${1.5 + k * 0.2}" stroke-linecap="round"/>`; }
+    const bird = (x, y, sc, delay) => `<g transform="translate(${x} ${y}) scale(${sc})"><g class="tb-bird" style="animation-delay:${delay}s"><path class="tb-flap" d="M0 0q9-9 18 0q9-9 18 0" stroke="#22303e" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="tbSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#173a6e"/><stop offset=".18" stop-color="#2f66a6"/><stop offset=".38" stop-color="#78b2dc"/><stop offset=".52" stop-color="#c4e2ec"/><stop offset=".6" stop-color="#f6e4a8"/>
+    </linearGradient>
+    <radialGradient id="tbSun" cx="1120" cy="520" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6d0"/><stop offset=".12" stop-color="#ffe9a0" stop-opacity=".9"/><stop offset=".45" stop-color="#ffd27a" stop-opacity=".25"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tbRiver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8eef4"/><stop offset=".4" stop-color="#7fb6d6"/><stop offset="1" stop-color="#2f6a94"/></linearGradient>
+    <linearGradient id="tbHide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a4426"/><stop offset=".55" stop-color="#a8774a"/><stop offset="1" stop-color="#d8a870"/></linearGradient>
+    <radialGradient id="tbDoor" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#2a1a10"/><stop offset="1" stop-color="#1a0f08"/></radialGradient>
+    <linearGradient id="rimT" x1="0" x2="1"><stop offset=".3" stop-color="#2a1a12"/><stop offset="1" stop-color="#7a5236"/></linearGradient>
+    <linearGradient id="tbMeadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aa64a"/><stop offset="1" stop-color="#4e6a2c"/></linearGradient>
+    <filter id="tbBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <linearGradient id="tbHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef6fa" stop-opacity="0"/><stop offset=".6" stop-color="#eef6fa" stop-opacity=".45"/><stop offset="1" stop-color="#eef6fa" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#tbSky)"/>
+  <rect width="1600" height="1000" fill="url(#tbSun)" class="glow"/>
+  <circle cx="1120" cy="520" r="44" fill="#fff8de"/>
+  ${bird(1700, 200, 1, -4)}${bird(1760, 236, 0.8, -4.4)}${bird(1730, 270, 0.9, -3.7)}${bird(1700, 330, 0.7, -16)}
+  ${ridge(590, 190, '#8aa6c8', 150)}
+  <rect y="470" width="1600" height="160" fill="url(#tbHaze)"/>
+  ${ridge(620, 120, '#6f8eb4', 120)}
+  <rect y="540" width="1600" height="130" fill="url(#tbHaze)" opacity=".8"/>
+  ${hills(650, 70, '#6e8f5c', 220)}
+  <g>${oak(180, 660, 150, '#4a6a3c')}${oak(330, 668, 110, '#4a6a3c')}${oak(1360, 664, 140, '#4a6a3c')}${oak(1500, 656, 170, '#4a6a3c')}</g>
+  ${hills(690, 40, 'url(#tbMeadow)', 260)}
+  <path d="M760 668Q700 720 740 780T640 1000H1040Q900 880 900 790T860 668z" fill="url(#tbRiver)"/>
+  <g opacity=".55">${shim}</g>
+  ${tbTipi(380, 730, 200, false)}${tbTipi(560, 712, 140, false)}${tbTipi(1220, 728, 210, false)}
+  <g transform="translate(1290 740)"><path d="M0 0v-90M70 0v-90M-6 -84h82" stroke="#3a2414" stroke-width="6"/><path d="M6 -80h56l-6 50h-44z" fill="#b48456"/></g>
+  <path d="M470 742l40 -120M482 742l20 -118" stroke="#3a2414" stroke-width="4"/>
+  <g transform="translate(1060 752)">${tbCook(1.1)}<g transform="translate(46 0)"><path d="M-16 2l32 -6M-14 -6l30 6" stroke="#3a2414" stroke-width="5"/><path class="f1" d="M0 0C-14-2-12-18-4-26C-4-16 2-14 4-22C8-14 12-8 8-2z" fill="#ffb24a"/></g></g>
+  <g filter="url(#tbBlur)"><path class="smoke" d="M1106 712q-30-40 -6-84q-30-40 4-96q40 40 22 96q30 46 -20 84z" fill="#e8eef2" opacity=".5"/></g>
+  <g transform="translate(830 818)"><g>${tbFisher(1.15)}</g></g>
+  <ellipse class="tb-ripple" cx="836" cy="818" rx="44" ry="8" fill="none" stroke="#eaf6ff" stroke-width="2"/>
+  <ellipse class="tb-ripple" style="animation-delay:-1.5s" cx="836" cy="818" rx="44" ry="8" fill="none" stroke="#eaf6ff" stroke-width="2"/>
+  <g transform="translate(450 790)"><g class="tb-run tb-bank">${tbKid(1.6)}</g></g>
+  <g transform="translate(480 806)"><g class="tb-run tb-bank tb-run2">${tbKid(1.35)}</g></g>
+  <g transform="translate(420 812)"><g class="tb-run tb-bank tb-run3">${tbDog(1.4)}</g></g>
+  <g transform="translate(1180 800)"><g class="tb-walk">${tbHunter(1.25)}</g></g>
+  ${rock(620, 960, 180, '#3c4a2c')}${rock(1010, 950, 150, '#3c4a2c')}
+  ${reeds(600, 900, 1.4, 1)}${reeds(1060, 905, 1.5, -1)}${reeds(130, 960, 2, 1)}${reeds(1480, 965, 2.1, -1)}
+  <path d="M-20 930Q300 900 560 930L600 1000H-20zM1080 1000L1110 930Q1360 905 1620 925V1000z" fill="#34481e"/>
 </svg>`;
   };
 }
