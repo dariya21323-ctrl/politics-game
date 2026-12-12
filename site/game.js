@@ -97,6 +97,7 @@ const eraAt = p => ERAS[Math.max(0, Math.min(Math.floor((p || 0) + 1e-9), ERAS.l
 
 // ---------- מצב ----------
 const $ = id => document.getElementById(id);
+let allSlots = [], courses = [], topic = 'all';
 let slots = [], slotIdx = 0, isBackup = false, progress = 0, score = 0, log = [];
 let started = false, phase = 'idle', deadline = 0, tick = null, pending = null, lastSent = '';
 const q = () => slots[slotIdx][isBackup ? 'backup' : 'main'];
@@ -254,7 +255,7 @@ function endGame() {
   const bonus = log.every(l => l.tierKey === 'elite');   // בונוס: כל התשובות ברמת אליטה
   const show = () => {
     $('result').hidden = true; $('final').hidden = false; $('step').textContent = 'סיכום';
-    $('fDay').textContent = 'יום #1 הסתיים';
+    $('fDay').textContent = 'יום #1 הסתיים · ' + (topic === 'all' ? 'הכל מהכל' : (courses.find(c => c.id === topic) || {}).name);
     $('fScore').textContent = score;
     $('fYear').textContent = fmtYear(yearAt(progress)); $('fEra').textContent = eraAt(progress);
     let best = score; try { best = Math.max(score, +localStorage.getItem('mandate.best') || 0); localStorage.setItem('mandate.best', best); } catch (e) {}
@@ -377,6 +378,23 @@ $('testBonus').addEventListener('click', () => {
   }, 1700);
 });
 $('testDone').addEventListener('click', () => { $('testDone').hidden = true; endGame(); });
-fetch('questions.json').then(r => r.json()).then(d => { slots = d.slots; renderPips(); drawStrata(); showYear(0); $('step').textContent = ''; })
+// ---------- בחירת נושא: קורס אחד, או "הכל מהכל". נושא שעוד אין בו שאלות מסומן "בקרוב" ----------
+function renderTopics() {
+  const has = id => id === 'all' || allSlots.some(s => s.course === id);
+  const list = [{ id: 'all', name: 'הכל מהכל' }, ...courses];
+  $('topics').innerHTML = list.map(c => `<button type="button" role="radio" class="topic${c.id === topic ? ' on' : ''}" data-id="${c.id}" aria-checked="${c.id === topic}"${has(c.id) ? '' : ' disabled'}>${c.name}${has(c.id) ? '' : '<small>בקרוב</small>'}</button>`).join('');
+  $('topics').querySelectorAll('.topic:not([disabled])').forEach(b => b.onclick = () => applyTopic(b.dataset.id));
+}
+function applyTopic(id) {
+  if (id !== 'all' && !allSlots.some(s => s.course === id)) id = 'all';
+  topic = id; try { localStorage.setItem('mandate.topic', id); } catch (e) {}
+  slots = id === 'all' ? allSlots : allSlots.filter(s => s.course === id);
+  renderTopics(); renderPips();
+}
+fetch('questions.json').then(r => r.json()).then(d => {
+  allSlots = d.slots; courses = d.courses || [];
+  let saved = 'all'; try { saved = localStorage.getItem('mandate.topic') || 'all'; } catch (e) {}
+  applyTopic(saved); drawStrata(); showYear(0); $('step').textContent = '';
+})
   .catch(() => { $('qText').textContent = 'לא הצלחתי לטעון את השאלות.'; });
 }

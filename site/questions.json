@@ -1,7 +1,22 @@
 {
  "_note": "נוצר אוטומטית מ־questions/ch1.json. לא לערוך ידנית.",
+ "courses": [
+  {
+   "id": "pom",
+   "name": "מבוא לפו״מ"
+  },
+  {
+   "id": "thought",
+   "name": "מחשבה מדינית"
+  },
+  {
+   "id": "history",
+   "name": "היסטוריה פוליטית"
+  }
+ ],
  "slots": [
   {
+   "course": "pom",
    "main": {
     "id": "c1-a",
     "type": "מושג",
@@ -101,6 +116,7 @@
    }
   },
   {
+   "course": "pom",
    "main": {
     "id": "c1-c",
     "type": "מושג",
@@ -177,6 +193,7 @@
    }
   },
   {
+   "course": "pom",
    "main": {
     "id": "c1-d",
     "type": "מושג",
@@ -290,6 +307,7 @@
    }
   },
   {
+   "course": "pom",
    "main": {
     "id": "c1-e",
     "type": "מושג",
@@ -384,6 +402,7 @@
    }
   },
   {
+   "course": "pom",
    "main": {
     "id": "c1-h",
     "type": "מושג",
@@ -479,6 +498,7 @@
    }
   },
   {
+   "course": "pom",
    "main": {
     "id": "c1-i",
     "type": "מושג",

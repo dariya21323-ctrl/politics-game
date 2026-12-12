@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המנדט: מסך הפתיחה, סבב 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{margin:0;height:auto;overflow:auto;background:#04060b}
+.opt{position:relative;height:100vh;min-height:560px;overflow:hidden;border-bottom:2px solid #c4b0f555}
+.opt svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px;z-index:3;translate:0 -6%}
+.over h2{margin:0;font:900 clamp(64px,12vw,132px)/1 "Frank Ruhl Libre",serif;color:#C4B0F5;text-shadow:0 2px 4px #000,0 0 26px #000,0 0 50px #000c}
+.over p{margin:0 0 18px;max-width:30ch;color:#f4f1fb;font-size:clamp(17px,2vw,20px);text-shadow:0 1px 3px #000,0 0 14px #000}
+.over span.btn{display:inline-block;background:#C4B0F5;color:#1a1408;font-weight:700;font-size:20px;border-radius:12px;padding:14px 34px;box-shadow:0 0 0 6px #c4b0f533,0 10px 30px #000a}
+.tag{position:absolute;top:16px;inset-inline-start:16px;background:#0b101ae6;border:1px solid #c4b0f588;border-radius:10px;padding:8px 14px;font-weight:700;color:#f4f1fb;z-index:4}
+.tag small{display:block;font-weight:400;color:#c9c3b6;font-size:14px}
+.split .over{place-content:normal;grid-template-rows:auto auto 1fr auto;padding-block:6vh 5vh;translate:none}.split .over span.btn{grid-row:4}
+.light .over h2{color:#3a2a7a;text-shadow:0 2px 0 #fff8,0 0 30px #fff}
+.light .over p{color:#1a1a2a;text-shadow:0 0 12px #fff,0 0 4px #fff}
+/* תנועה איטית */
+.io-arm{transform-box:fill-box;transform-origin:0 100%;animation:ioArm 2.4s ease-in-out infinite alternate}
+@keyframes ioArm{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+.io-sway{transform-box:fill-box;transform-origin:50% 100%;animation:ioSway 3.6s ease-in-out infinite alternate}
+@keyframes ioSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.io-wave{animation:ioWave 1.8s ease-in-out infinite alternate}
+@keyframes ioWave{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
+.io-beamL{transform-origin:190px 1000px;animation:ioBeam 9s ease-in-out infinite alternate}
+.io-beamR{transform-origin:1410px 1000px;animation:ioBeam 11s ease-in-out infinite alternate-reverse}
+@keyframes ioBeam{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.io-curtain{transform-box:fill-box;transform-origin:50% 0;animation:ioCurt 5s ease-in-out infinite alternate}
+@keyframes ioCurt{from{transform:skewX(-1.5deg)}to{transform:skewX(1.5deg)}}
+.io-drop{animation:ioDrop 5s ease-in-out infinite}
+@keyframes ioDrop{0%{transform:translateY(-40px);opacity:0}15%{opacity:1}55%,70%{transform:translateY(46px);opacity:1}85%,100%{transform:translateY(46px);opacity:0}}
+.io-dust{animation:ioDust 12s linear infinite}
+@keyframes ioDust{0%{transform:translate(0,0);opacity:0}20%{opacity:.8}80%{opacity:.6}100%{transform:translate(30px,-140px);opacity:0}}
+.io-ray{animation:ioRay 7s ease-in-out infinite alternate}
+@keyframes ioRay{from{opacity:.75}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){[class^="io-"]{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="list"></div>
+<script src="scenes.js"></script>
+<script src="intro-options-3.js"></script>
+<script>
+{
+  const over = `<div class="over"><h2>המנדט</h2><p>משחק יומי על עוצמה ושלטון. שבע שאלות, ממצב הטבע ועד היום.</p><span class="btn">להתחיל לשחק</span></div>`;
+  const info = [
+    ['speech', 'אפשרות 1: הנאום', 'מנהיג על מרפסת מול קהל ענק עם שלטים ודגלים', ''],
+    ['ballot', 'אפשרות 2: הקלפי', 'יד מכניסה פתק לקלפי. מאחור תאי הצבעה ותור', 'light'],
+    ['throne', 'אפשרות 3: הכס הריק', 'אולם חשוך, כס עם כתר וקרן אור אחת: מי ישב עליו?', 'split'],
+  ];
+  document.getElementById('list').innerHTML = info.map(([k, t, s, cls]) => `<section class="opt ${cls}" id="o-${k}"><div class="tag">${t}<small>${s}</small></div>${INTRO3[k]()}${over}</section>`).join('');
+}
+</script>
+</body>
+</html>

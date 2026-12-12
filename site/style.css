@@ -488,3 +488,13 @@ body.summary .play{padding-block:24px}
 /* כפתור בדיקה זמני לשלב הבונוס */
 .test-bonus{margin-top:12px;background:#0b101a99;border:1px dashed #ffffff66;color:#e8e4f4;font:600 14px "Assistant",sans-serif;padding:7px 16px;border-radius:9px;cursor:pointer}
 .test-done{position:fixed;bottom:36px;left:50%;translate:-50% 0;z-index:6}
+
+/* בחירת נושא בראש מסך הפתיחה */
+.topics{position:absolute;top:18px;left:50%;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(94vw,720px)}
+.topic{background:#0b101acc;border:1.5px solid #c4b0f566;color:#ece7f6;font:700 15px "Assistant",sans-serif;padding:8px 16px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
+.topic:hover:not([disabled]){border-color:#C4B0F5}
+.topic.on{background:#C4B0F5;color:#1a1408;border-color:#C4B0F5}
+.topic[disabled]{opacity:.55;cursor:default}
+.topic small{font-weight:400;font-size:12px;margin-inline-start:6px;opacity:.85}
+.topic:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:600px){.topics{top:12px;gap:6px}.topic{font-size:13px;padding:6px 11px}}
