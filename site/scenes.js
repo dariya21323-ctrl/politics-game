@@ -2,7 +2,7 @@
 // סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3), ממלכה (4), דיקטטורה (5) ופרלמנט (6). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0', 7: '#142250', 8: '#0a0418' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0', 7: '#142250', 8: '#2a6a8a' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -975,7 +975,7 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: 
       <rect x="-30" y="-62" width="20" height="16" rx="2" fill="${bag}"/><path d="M-24 -62v-4h8v4" stroke="${bag}" stroke-width="2" fill="none"/></g>`;
   }
 
-  SCENES[8] = () => {
+  window.SCENE_DRAFTS.capitalistNeon = () => {
     seed = 211;
     let towers = '';
     const tower = (x, w, top, edge, dens) => {
@@ -1035,6 +1035,115 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: 
   <g transform="translate(560 950)"><g class="ct-walkR" style="animation-duration:40s;animation-delay:-20s">${kpSuit(1, '#3a2a2a', '#14141a')}</g></g>
 </svg>`;
   };
+
+  // ---------- השליט הקפיטליסטי (בונוס), גרסה 2: "עיר של זהב" אחר הצהריים. מגדלי זכוכית שמשקפים את האור,
+  // בורסה עם לוח מניות, מנופים שבונים עוד מגדלים, הפרלמנט קטנטן בצל המגדלים.
+  // למטה: לימוזינה ונהג, עשיר עם מגבעת ומקל, קונה עם שקיות, מזרקה עם מטבע זהב, ומולם מנקה רחוב ושליח על אופניים ----------
+  function kgPerson(s, body, legs, extra) {
+    return `<g transform="scale(${s})"><g class="tb-step"><path d="M-6 -52l-5 52h8l5-52z" fill="${legs}"/></g><g class="tb-step tb-alt"><path d="M0 -52l5 52h8l-5-52z" fill="${legs}"/></g>
+      <path d="M-14 -108q14-8 28 0l4 58h-36z" fill="${body}"/><path d="M-14 -108q14-8 28 0l4 58h-36z" fill="url(#kgShade)"/><circle cx="0" cy="-120" r="11" fill="url(#kgSkin)"/>${extra || ''}</g>`;
+  }
+
+  SCENES[8] = () => {
+    seed = 257;
+    let defs = '', towers = '';
+    // מגדל זכוכית: צורה, השתקפות אלכסונית, קווי קומות ועמודונים
+    const tower = (id, d, x, w, top, tint) => {
+      defs += `<clipPath id="kgC${id}"><path d="${d}"/></clipPath>`;
+      let t = `<path d="${d}" fill="url(#kgGlass${tint})"/><g clip-path="url(#kgC${id})">`;
+      for (let yy = top; yy < 830; yy += 16) t += `<path d="M${x} ${yy}h${w}" stroke="#1a2a3a" stroke-opacity=".16" stroke-width="2"/>`;
+      for (let xx = x + 12; xx < x + w; xx += 14) t += `<path d="M${xx} ${top - 200}V830" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>`;
+      t += `<path d="M${x - 40} ${top + 260}L${x + w + 40} ${top - 40}v70L${x - 40} ${top + 330}z" fill="#fff" opacity=".2"/>`;
+      t += `<path d="M${x - 40} ${top + 420}L${x + w + 40} ${top + 140}v24L${x - 40} ${top + 444}z" fill="#fff" opacity=".14"/>`;
+      for (let k = 0; k < 6; k++) { const yy = top + 30 + Math.floor(rnd() * (760 - top)); const xx = x + 10 + Math.floor(rnd() * (w - 30)); t += `<rect class="kg-glint" style="animation-delay:${(-rnd() * 7).toFixed(1)}s" x="${xx}" y="${yy}" width="12" height="10" fill="#fff6d0"/>`; }
+      return t + `</g><path d="${d}" stroke="#fff4d0" stroke-opacity=".5" stroke-width="2" fill="none"/>`;
+    };
+    const rect = (x, w, top) => `M${x} 830V${top}h${w}V830z`;
+    const spire = (x, w, top) => `M${x} 830V${top}l${w / 2} ${-w * 0.9}l${w / 2} ${w * 0.9}V830z`;
+    const slant = (x, w, top) => `M${x} 830V${top + 60}L${x + w} ${top}V830z`;
+    const round = (x, w, top) => `M${x} 830V${top}a${w / 2} ${w / 2.4} 0 0 1 ${w} 0V830z`;
+    const step = (x, w, top) => `M${x} 830V${top + 140}h${w * 0.12}V${top + 60}h${w * 0.14}V${top}h${w * 0.48}v60h${w * 0.14}v80h${w * 0.12}V830z`;
+    // רקע רחוק (חיוור), ואז קרובים
+    let far = '';
+    for (const [x, w, h] of [[-20, 90, 330], [80, 70, 420], [250, 80, 380], [430, 70, 460], [1060, 80, 440], [1200, 70, 360], [1420, 90, 400], [1530, 90, 300]])
+      far += `<rect x="${x}" y="${830 - h}" width="${w}" height="${h}" fill="#9ab8c0" opacity=".55"/>`;
+    towers += tower(1, slant(-20, 170, 330), -20, 170, 330, 'B');
+    towers += tower(2, round(160, 150, 230), 160, 150, 230, 'A');
+    towers += tower(3, step(330, 200, 300), 330, 200, 300, 'B');
+    towers += tower(4, step(1040, 220, 210), 1040, 220, 210, 'A');
+    towers += tower(5, spire(1270, 140, 170), 1270, 140, 170, 'B');
+    towers += tower(6, slant(1420, 200, 290), 1420, 200, 290, 'A');
+    // מגדל הזהב המרכזי
+    towers += tower(7, spire(650, 300, 290), 650, 300, 290, 'G');
+    towers += `<path d="M800 20V-20" stroke="#ffe08a" stroke-width="5"/><circle class="pm-blink" cx="800" cy="-22" r="6" fill="#ff5a4a"/><path d="M770 830v-70h60v70z" fill="#3a2a10"/><path d="M762 760h76v-8h-76z" fill="#ffe08a"/>`;
+    towers += `<g transform="translate(800 380)"><rect x="-96" y="-26" width="192" height="52" rx="8" fill="#3a2a10" opacity=".85"/><text x="0" y="12" text-anchor="middle" font-family="Frank Ruhl Libre, serif" font-weight="900" font-size="34" fill="#ffd86a">בנק הזהב</text></g>`;
+    // מנוף בנייה עם משא שמתנדנד
+    const crane = (x, base, h, flip) => `<g transform="translate(${x} ${base}) scale(${flip} 1)"><path d="M-6 0V${-h}h12V0z" fill="none" stroke="#e8a020" stroke-width="3"/>${Array.from({ length: Math.floor(h / 24) }, (_, k) => `<path d="M-6 ${-k * 24}l12 -24" stroke="#e8a020" stroke-width="2"/>`).join('')}
+      <path d="M-60 ${-h}H200M-60 ${-h - 4}H200" stroke="#e8a020" stroke-width="4"/><path d="M0 ${-h}l0 -30l200 30M0 ${-h - 30}l-60 30" stroke="#e8a020" stroke-width="2" fill="none"/><rect x="-62" y="${-h - 2}" width="26" height="20" fill="#5a5a60"/>
+      <g transform="translate(160 ${-h})"><g class="kg-load"><path d="M0 0v90" stroke="#3a3a40" stroke-width="2"/><rect x="-26" y="90" width="52" height="16" fill="#c87a30"/></g></g></g>`;
+    // לוח המניות של הבורסה
+    const items = [['זהב־טק', '+3.2%', 1], ['פלוס בנק', '−1.4%', 0], ['מגה־קורפ', '+0.8%', 1], ['נפט־על', '+5.1%', 1], ['שוקו־נט', '−2.7%', 0], ['כוכב נדל״ן', '+1.9%', 1], ['דאטה־מקס', '−0.6%', 0], ['יהלום בע״מ', '+4.4%', 1]];
+    const tick = (off) => items.map(([n, v, up], i) => `<text x="${off + i * 280 + 260}" y="0" font-family="Assistant, sans-serif" font-weight="800" font-size="24" fill="#fff6e0" text-anchor="start">${n} <tspan fill="${up ? '#5aff9a' : '#ff6a6a'}">${up ? '▲' : '▼'} ${v}</tspan></text>`).join('');
+    let cols = '';
+    for (let k = 0; k < 6; k++) cols += `<rect x="${222 + k * 46}" y="700" width="22" height="120" fill="url(#kgCol)"/>`;
+    const bourse = `<path d="M200 830V700h300v130z" fill="#e8dcc0"/>${cols}<path d="M190 700h320v-18h-320z" fill="#d8c8a0"/><path d="M190 682L350 630L510 682z" fill="#f0e4c8"/>
+      <text x="350" y="674" text-anchor="middle" font-family="Frank Ruhl Libre, serif" font-weight="900" font-size="26" fill="#8a6a2a">בורסה</text>
+      <rect x="196" y="586" width="308" height="40" fill="#0e1218"/><g clip-path="url(#kgTickClip)"><g transform="translate(200 614)"><g class="kp-tick">${tick(0)}${tick(-2240)}</g></g></g>
+      <path d="M196 586h308M196 626h308" stroke="#ffd86a" stroke-width="2"/><path d="M220 626v4M480 626v4" stroke="#8a8070" stroke-width="4"/>`;
+    // הפרלמנט הקטן, בצל
+    const dwarf = `<g transform="translate(1000 830)"><path d="M-46 0v-34h92v34z" fill="#e8e2d6"/><path d="M-50 -34h100v-5h-100z" fill="#d0cabe"/><path d="M-22 -39q22-40 44 0z" fill="#7ab8a4"/><path d="M0 -59v-14" stroke="#d0cabe" stroke-width="2"/>${[-34, -20, -6, 8, 22].map(x => `<rect x="${x}" y="-30" width="5" height="26" fill="#c8c2b6"/>`).join('')}</g>`;
+    // מזרקה עם מטבע זהב
+    const fountain = `<g transform="translate(800 930)"><ellipse cx="0" cy="0" rx="150" ry="30" fill="#c8b890"/><ellipse cx="0" cy="-4" rx="134" ry="22" fill="#6ab0c8"/><ellipse cx="0" cy="-6" rx="120" ry="16" fill="#9ad0e0" opacity=".6"/>
+      <path d="M-8 -6v-60h16v60z" fill="#d8c8a0"/><circle cx="0" cy="-110" r="48" fill="url(#kgGold)" stroke="#a07820" stroke-width="4"/><circle cx="0" cy="-110" r="36" fill="none" stroke="#a07820" stroke-width="2"/>
+      <path d="M0 -132l6 13h14l-11 9l4 14l-13-8l-13 8l4-14l-11-9h14z" fill="#a07820"/><path d="M-30 -146q14-10 30-6" stroke="#fff6d0" stroke-width="4" fill="none" opacity=".7"/>
+      <g fill="none" stroke="#bfe8f4" stroke-width="3" stroke-linecap="round" opacity=".85"><path class="kg-jet" d="M-40 -20q-30-70-80 -10"/><path class="kg-jet" style="animation-delay:-.6s" d="M40 -20q30-70 80 -10"/><path class="kg-jet" style="animation-delay:-1.1s" d="M-20 -24q-10-50-40 -14"/><path class="kg-jet" style="animation-delay:-.3s" d="M20 -24q10-50 40 -14"/></g></g>`;
+    // לימוזינה
+    const limo = `<g transform="translate(1110 900)"><path d="M0 0h330v-22q-6-10-34-12l-26-22h-200l-28 20q-30 2-40 12z" fill="#14161c"/><path d="M60 -52h190l22 18h-232z" fill="#4a5a70"/><path d="M50 -30h260" stroke="#c8a860" stroke-width="2"/>
+      <circle cx="56" cy="0" r="16" fill="#08090c"/><circle cx="56" cy="0" r="7" fill="#c8ccd0"/><circle cx="280" cy="0" r="16" fill="#08090c"/><circle cx="280" cy="0" r="7" fill="#c8ccd0"/><path d="M0 -26h330" stroke="#fff" stroke-opacity=".15" stroke-width="3"/></g>`;
+    const tophat = `<path d="M-12 -128h24v-26h-24zM-17 -129h34v-4h-34z" fill="#101014"/><path d="M-12 -134h24v-4h-24z" fill="#a02a2a"/>`;
+    const cane = `<path d="M16 -60l10 60" stroke="#2a1a10" stroke-width="3"/><circle cx="16" cy="-62" r="4" fill="#ffd86a"/>`;
+    const bags = `<rect x="14" y="-66" width="18" height="22" fill="#e85a8a"/><rect x="24" y="-58" width="18" height="22" fill="#ffd86a"/><rect x="-32" y="-62" width="18" height="22" fill="#5ab0c8"/>`;
+    const broom = `<g transform="translate(-14 -80)"><g class="kg-sweep"><path d="M0 0l-20 78" stroke="#8a6a3a" stroke-width="4"/><path d="M-30 76h22l4 12h-30z" fill="#c8a060"/></g></g>`;
+    const vest = `<path d="M-14 -100h28v8h-28zM-15 -80h30v6h-30z" fill="#e8e040"/>`;
+    return `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="kgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6a8a"/><stop offset=".35" stop-color="#7ab4c0"/><stop offset=".62" stop-color="#f2d898"/><stop offset=".8" stop-color="#ffe8b8"/></linearGradient>
+    <linearGradient id="kgGlassA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe0e8"/><stop offset=".45" stop-color="#5a90a8"/><stop offset="1" stop-color="#1e3a50"/></linearGradient>
+    <linearGradient id="kgGlassB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e0b0"/><stop offset=".4" stop-color="#6a98a8"/><stop offset="1" stop-color="#1a3448"/></linearGradient>
+    <linearGradient id="kgGlassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".35" stop-color="#e8b850"/><stop offset=".75" stop-color="#a87420"/><stop offset="1" stop-color="#5a3a10"/></linearGradient>
+    <linearGradient id="kgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#e8b840"/><stop offset="1" stop-color="#9a6a18"/></linearGradient>
+    <linearGradient id="kgCol" x1="0" x2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#c8b890"/></linearGradient>
+    <linearGradient id="kgPlaza" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8d8b8"/><stop offset="1" stop-color="#a89878"/></linearGradient>
+    <linearGradient id="kgSkin" x1="0" x2="1"><stop offset="0" stop-color="#e8b890"/><stop offset="1" stop-color="#9a6a48"/></linearGradient>
+    <linearGradient id="kgShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    <radialGradient id="kgSun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".25" stop-color="#ffeeb0" stop-opacity=".8"/><stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/></radialGradient>
+    <clipPath id="kgTickClip"><rect x="196" y="586" width="308" height="40"/></clipPath>
+    DEFS
+  </defs>
+  <rect width="1600" height="1000" fill="url(#kgSky)"/>
+  <circle cx="1000" cy="300" r="320" fill="url(#kgSun)"/>
+  <g class="kg-rays" opacity=".18" fill="#fff6d0">${Array.from({ length: 7 }, (_, k) => `<path d="M1000 300L${300 + k * 220} 1000h70z"/>`).join('')}</g>
+  <g transform="translate(0 120)"><g class="kp-blimp" style="animation-duration:80s;animation-delay:-10s"><path d="M-400 6h380" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/><path d="M0 0q10-12 60-10l24-12h10l-10 14q30 2 30 8q0 6-30 8l10 14h-10l-24-12q-50 2-60-10z" fill="#f4f4f8"/><path d="M68 -4h20" stroke="#4a5a70" stroke-width="3" stroke-dasharray="4 3"/></g></g>
+  ${far}
+  ${crane(560, 470, 260, 1)}${crane(1330, 300, 200, -1)}
+  ${towers}
+  <path d="M-20 820H1620V840H-20z" fill="#8a7a60"/>
+  ${bourse}
+  ${dwarf}
+  <path d="M-20 836H1620V1000H-20z" fill="url(#kgPlaza)"/>
+  <path d="M-20 870H1620M-20 940H1620" stroke="#7a6a50" stroke-opacity=".25" stroke-width="2"/>
+  
+  ${limo}
+  <g transform="translate(1100 904)">${kgPerson(1, '#14161c', '#14161c', '<path d="M-12 -128h24l2 -8h-28z" fill="#14161c"/>')}</g>
+  ${fountain}
+  <g transform="translate(1000 962)"><g class="ct-walkL" style="animation-duration:46s;animation-delay:-14s">${kgPerson(1.15, '#2a2a34', '#1a1a20', tophat + cane + '<path d="M-2 -100h4v30h-4z" fill="#a02a2a"/>')}</g></g>
+  <g transform="translate(1150 985)"><g class="ct-walkL" style="animation-duration:52s;animation-delay:-14s">${kgPerson(1.1, '#c84a7a', '#3a2a3a', bags)}</g></g>
+  <g transform="translate(1010 975)">${kgPerson(1.1, '#e87a20', '#3a4a5a', vest + broom)}</g>
+  <g transform="translate(0 990)"><g class="kg-bike"><g transform="translate(0 0)"><circle cx="-30" cy="-18" r="18" fill="none" stroke="#1a1a20" stroke-width="4"/><circle cx="30" cy="-18" r="18" fill="none" stroke="#1a1a20" stroke-width="4"/><path d="M-30 -18l20 -30h34l6 30M-10 -48l-6 -10h-8M24 -48l2 -12h10" stroke="#3a3a44" stroke-width="4" fill="none"/>
+    <path d="M-4 -52l-6 -40" stroke="#4a6a3a" stroke-width="14" stroke-linecap="round"/><circle cx="-10" cy="-104" r="10" fill="url(#kgSkin)"/><rect x="-38" y="-108" width="28" height="30" rx="3" fill="#2a9a6a"/><path d="M-8 -86l26 26" stroke="#4a6a3a" stroke-width="6"/></g></g></g>
+</svg>`.replace('DEFS', defs);
+  };
+
 
 }
 

@@ -469,3 +469,18 @@ body.summary .play{padding-block:24px}
 .kp-neon{animation:kpNeon 8s ease-in-out infinite}
 @keyframes kpNeon{0%,100%{opacity:1}50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.kp-tick,.kp-chart,.kp-blimp,.kp-car,.kp-neon{animation:none}}
+
+/* השליט הקפיטליסטי, גרסה 2: נצנוץ בזכוכית, מנוף, מזרקה, מטאטא, שליח */
+.kg-glint{opacity:0;animation:kgGlint 7s ease-in-out infinite}
+@keyframes kgGlint{0%,70%,100%{opacity:0}80%{opacity:.85}90%{opacity:0}}
+.kg-load{animation:kgLoad 4s ease-in-out infinite alternate}
+@keyframes kgLoad{from{transform:rotate(4deg)}to{transform:rotate(-4deg)}}
+.kg-jet{stroke-dasharray:14 10;animation:kgJet 1.4s linear infinite}
+@keyframes kgJet{to{stroke-dashoffset:-48}}
+.kg-sweep{animation:kgSweep 1.4s ease-in-out infinite alternate}
+@keyframes kgSweep{from{transform:rotate(10deg)}to{transform:rotate(-14deg)}}
+.kg-bike{animation:kgBike 24s linear infinite;animation-delay:-4s}
+@keyframes kgBike{0%{transform:translateX(-120px)}70%,100%{transform:translateX(1750px)}}
+.kg-rays{animation:kgRays 10s ease-in-out infinite alternate}
+@keyframes kgRays{from{opacity:.1}to{opacity:.22}}
+@media(prefers-reduced-motion:reduce){.kg-glint,.kg-load,.kg-jet,.kg-sweep,.kg-bike,.kg-rays{animation:none}}
