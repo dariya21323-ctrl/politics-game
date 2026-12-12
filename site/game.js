@@ -385,10 +385,20 @@ function renderTopics() {
   $('topics').innerHTML = list.map(c => `<button type="button" role="radio" class="topic${c.id === topic ? ' on' : ''}" data-id="${c.id}" aria-checked="${c.id === topic}"${has(c.id) ? '' : ' disabled'}>${c.name}${has(c.id) ? '' : '<small>בקרוב</small>'}</button>`).join('');
   $('topics').querySelectorAll('.topic:not([disabled])').forEach(b => b.onclick = () => applyTopic(b.dataset.id));
 }
+// בוחרים 7 מיקומים לפי התאריך והנושא: כולם מקבלים אותן שאלות באותו יום, בלי שרת
+const DAY_SLOTS = 7;
+function dailyPick(pool, id) {
+  const d = new Date(), key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}|${id}`;
+  let h = 2166136261; for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  const a = pool.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, DAY_SLOTS);
+}
 function applyTopic(id) {
   if (id !== 'all' && !allSlots.some(s => s.course === id)) id = 'all';
   topic = id; try { localStorage.setItem('mandate.topic', id); } catch (e) {}
-  slots = id === 'all' ? allSlots : allSlots.filter(s => s.course === id);
+  slots = dailyPick(id === 'all' ? allSlots : allSlots.filter(s => s.course === id), id);
   renderTopics(); renderPips();
 }
 fetch('questions.json').then(r => r.json()).then(d => {
