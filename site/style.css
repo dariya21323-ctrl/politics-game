@@ -498,3 +498,27 @@ body.summary .play{padding-block:24px}
 .topic small{font-weight:400;font-size:12px;margin-inline-start:6px;opacity:.85}
 .topic:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:600px){.topics{top:12px;gap:6px}.topic{font-size:13px;padding:6px 11px}}
+
+/* מסך הפתיחה "הנאום": תנועה איטית של הקהל, הנואם והזרקורים */
+/* תנועה איטית */
+.io-arm{transform-box:fill-box;transform-origin:0 100%;animation:ioArm 2.4s ease-in-out infinite alternate}
+@keyframes ioArm{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+.io-sway{transform-box:fill-box;transform-origin:50% 100%;animation:ioSway 3.6s ease-in-out infinite alternate}
+@keyframes ioSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.io-wave{animation:ioWave 1.8s ease-in-out infinite alternate}
+@keyframes ioWave{from{transform:rotate(-14deg)}to{transform:rotate(10deg)}}
+.io-beamL{transform-origin:190px 1000px;animation:ioBeam 9s ease-in-out infinite alternate}
+.io-beamR{transform-origin:1410px 1000px;animation:ioBeam 11s ease-in-out infinite alternate-reverse}
+@keyframes ioBeam{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.io-curtain{transform-box:fill-box;transform-origin:50% 0;animation:ioCurt 5s ease-in-out infinite alternate}
+@keyframes ioCurt{from{transform:skewX(-1.5deg)}to{transform:skewX(1.5deg)}}
+.io-drop{animation:ioDrop 5s ease-in-out infinite}
+@keyframes ioDrop{0%{transform:translateY(-40px);opacity:0}15%{opacity:1}55%,70%{transform:translateY(46px);opacity:1}85%,100%{transform:translateY(46px);opacity:0}}
+.io-dust{animation:ioDust 12s linear infinite}
+@keyframes ioDust{0%{transform:translate(0,0);opacity:0}20%{opacity:.8}80%{opacity:.6}100%{transform:translate(30px,-140px);opacity:0}}
+.io-ray{animation:ioRay 7s ease-in-out infinite alternate}
+@keyframes ioRay{from{opacity:.75}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.io-arm,.io-sway,.io-wave,.io-beamL,.io-beamR{animation:none!important}}
+.intro-fade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 22% at 50% 44%,#04060b80,transparent 100%),linear-gradient(transparent 86%,#04060b)}
+.intro-screen{padding-bottom:12vh}
+@media (max-width:600px){.topics{flex-wrap:nowrap;gap:5px;width:auto;top:10px}.topic{font-size:12px;padding:6px 9px;white-space:nowrap}.topic small{display:none}}
