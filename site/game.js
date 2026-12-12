@@ -97,6 +97,8 @@ const eraAt = p => ERAS[Math.max(0, Math.min(Math.floor((p || 0) + 1e-9), ERAS.l
 
 // ---------- מצב ----------
 const $ = id => document.getElementById(id);
+{ const acc = new URLSearchParams(location.search).get('accent');   // לבדיקת צבעים בלבד
+  if (/^[0-9a-f]{6}$/i.test(acc || '')) document.documentElement.style.setProperty('--gold', '#' + acc); }
 let allSlots = [], courses = [], topic = 'all', allBonus = [], bonusQ = null, inBonus = false, bonusWon = false;
 let slots = [], slotIdx = 0, isBackup = false, progress = 0, score = 0, log = [];
 let tries = [];   // כל מה שהוקלד בשאלה הנוכחית (בשביל הדיווח)
@@ -335,8 +337,8 @@ function drawFinal() {
   const sx = X(Math.min(score, MAX_SCORE)), sy = base - pdf(Math.min(score, MAX_SCORE)) * 105;
   let ticks = '';
   for (let v = 0; v <= MAX_SCORE; v += W < 420 ? 200 : 100) ticks += `<line x1="${X(v)}" x2="${X(v)}" y1="${base}" y2="${base + 5}" stroke="#ece7dc44"/><text x="${X(v)}" y="${base + 20}" class="ax">${v}</text>`;
-  $('fDist').innerHTML = `<defs><linearGradient id="dfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b0f5" stop-opacity=".35"/><stop offset="1" stop-color="#c4b0f5" stop-opacity="0"/></linearGradient></defs>
-    <path d="${line}L${x1} ${base}L${x0} ${base}z" fill="url(#dfill)"/><path d="${line}" fill="none" stroke="#c4b0f5" stroke-width="2.5"/>
+  $('fDist').innerHTML = `<defs><linearGradient id="dfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--gold)" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line}L${x1} ${base}L${x0} ${base}z" fill="url(#dfill)"/><path d="${line}" fill="none" style="stroke:var(--gold)" stroke-width="2.5"/>
     <line x1="${x0}" x2="${x1}" y1="${base}" y2="${base}" stroke="#ece7dc33"/>${ticks}
     <line x1="${sx}" x2="${sx}" y1="${sy}" y2="${base}" stroke="#e0574f" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="6" fill="#e0574f"/>
     <text x="${sx}" y="${base + 38}" class="you">את</text>`;
