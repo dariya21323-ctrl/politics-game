@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המנדט: אפשרויות חדשות למסך הפתיחה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* אפשרויות למסך הפתיחה, בנויות מהרקעים המצוירים של התקופות עצמן */
+html,body{margin:0;height:auto;overflow:auto;background:#04060b}
+.opt{position:relative;height:100vh;min-height:560px;overflow:hidden;border-bottom:2px solid #c4b0f555}
+.opt svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px;z-index:3}
+.over h2{margin:0;font:900 clamp(64px,12vw,132px)/1 "Frank Ruhl Libre",serif;color:#C4B0F5;text-shadow:0 2px 4px #000,0 0 26px #000,0 0 50px #000c}
+.over p{margin:0 0 18px;max-width:30ch;color:#f4f1fb;font-size:clamp(17px,2vw,20px);text-shadow:0 1px 3px #000,0 0 14px #000}
+.over span.btn{display:inline-block;background:#C4B0F5;color:#1a1408;font-weight:700;font-size:20px;border-radius:12px;padding:14px 34px;box-shadow:0 0 0 6px #c4b0f533,0 10px 30px #000a}
+.tag{position:absolute;top:16px;inset-inline-start:16px;background:#0b101ae6;border:1px solid #c4b0f588;border-radius:10px;padding:8px 14px;font-weight:700;color:#f4f1fb;z-index:4}
+.tag small{display:block;font-weight:400;color:#c9c3b6;font-size:14px}
+.dim{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 46% 40% at 50% 50%,#04060bcc,#04060b55 60%,transparent 100%)}
+/* ז: רצועות אנכיות, מימין (מצב הטבע) לשמאל (הבונוס) */
+.strips{position:absolute;inset:0;display:flex}
+.strips .st{flex:1;position:relative;margin-inline:-1.2%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+/* ח: שכבות אופקיות, כמו חתך באדמה: מלמעלה למטה, כמו הירידה במשחק */
+.layers{position:absolute;inset:0;display:flex;flex-direction:column}
+.layers .ly{flex:1;position:relative;margin-block:-.9%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(180deg,transparent,#000 25%,#000 75%,transparent)}
+/* ט: טבעת של מדליונים סביב השם, כמו שעון של ההיסטוריה */
+.ring{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#16203a,#04060b 70%)}
+.ring .md{position:absolute;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;translate:-50% -50%;border:3px solid #C4B0F5;box-shadow:0 0 0 6px #0008,0 0 30px #c4b0f544,0 10px 30px #000a;z-index:1}
+.ring .md svg{position:absolute;inset:0;width:100%;height:100%}
+.ring .nm{position:absolute;translate:-50% 0;font:700 14px "Assistant",sans-serif;color:#d8d0f0;text-shadow:0 1px 4px #000;white-space:nowrap;z-index:1}
+.ring .orbit{position:absolute;inset:0;width:100%;height:100%}
+@media (max-width:600px){.ring .nm{display:none}.over h2{font-size:60px}.over p{max-width:22ch;font-size:16px}.tag{font-size:14px;padding:6px 10px}.tag small{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="list"></div>
+<script src="scenes.js"></script>
+<script>
+{
+  const N = 9;
+  const NAMES = ['מצב הטבע', 'שבט', 'כפר', 'עיר', 'ממלכה', 'דיקטטורה', 'פרלמנט', 'ראש ממשלה', 'בונוס'];
+  const over = `<div class="over"><h2>המנדט</h2><p>משחק יומי על עוצמה ושלטון. שבע שאלות, ממצב הטבע ועד היום.</p><span class="btn">להתחיל לשחק</span></div>`;
+  const opts = {
+    z: () => `<div class="strips">${Array.from({ length: N }, (_, i) => `<div class="st">${SCENES[i]()}</div>`).join('')}</div><div class="dim"></div>`,
+    h: () => `<div class="layers">${[0, 2, 4, 6, 8].map(i => `<div class="ly">${SCENES[i]().replace('xMidYMid slice', 'xMidYMax slice')}</div>`).join('')}</div><div class="dim"></div>`,
+    t: () => {
+      const wide = innerWidth > 600, rx = wide ? 40 : 41, ry = wide ? 38 : 43, d = wide ? 'min(15vw,19vh)' : 'min(17vw,10vh)';
+      let h = `<div class="ring"><svg class="orbit" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="${rx}" ry="${ry}" fill="none" stroke="#C4B0F5" stroke-opacity=".35" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="6 8"/></svg>`;
+      for (let i = 0; i < N; i++) {
+        const a = (-90 + i * 40) * Math.PI / 180, x = 50 + rx * Math.cos(a), y = 50 + ry * Math.sin(a);
+        h += `<div class="md" style="--d:${d};left:${x}%;top:${y}%">${SCENES[i]()}</div><div class="nm" style="left:${x}%;top:calc(${y}% + ${d} / 2 + 6px)">${NAMES[i]}</div>`;
+      }
+      return h + `</div>`;
+    }
+  };
+  const info = [
+    ['z', 'אפשרות ז: רצועות של זמן', 'כל התקופות זו ליד זו, מימין (מצב הטבע) לשמאל (הבונוס)'],
+    ['t', 'אפשרות ח: שעון ההיסטוריה', 'מדליונים של התקופות בטבעת סביב השם, עם הכיוון של השעון'],
+  ];
+  document.getElementById('list').innerHTML = info.map(([k, t, s]) => `<section class="opt" id="o-${k}"><div class="tag">${t}<small>${s}</small></div>${opts[k]()}${over}</section>`).join('');
+}
+</script>
+</body>
+</html>
