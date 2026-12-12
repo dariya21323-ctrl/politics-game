@@ -97,10 +97,11 @@ const eraAt = p => ERAS[Math.max(0, Math.min(Math.floor((p || 0) + 1e-9), ERAS.l
 
 // ---------- מצב ----------
 const $ = id => document.getElementById(id);
-let allSlots = [], courses = [], topic = 'all';
+let allSlots = [], courses = [], topic = 'all', allBonus = [], bonusQ = null, inBonus = false, bonusWon = false;
 let slots = [], slotIdx = 0, isBackup = false, progress = 0, score = 0, log = [];
+let tries = [];   // כל מה שהוקלד בשאלה הנוכחית (בשביל הדיווח)
 let started = false, phase = 'idle', deadline = 0, tick = null, pending = null, lastSent = '';
-const q = () => slots[slotIdx][isBackup ? 'backup' : 'main'];
+const q = () => inBonus ? bonusQ : slots[slotIdx][isBackup ? 'backup' : 'main'];
 
 const railPct = p => 5 + 90 * Math.min(p, ERAS.length - 1) / (ERAS.length - 1);
 function drawStrata() {
@@ -152,10 +153,11 @@ function startQuestion() {
   const Q = q();
   $('result').hidden = true; $('qCard').hidden = false; $('dock').hidden = true; slideIn($('qCard'));
   renderPips();
-  $('step').textContent = `שאלה ${slotIdx + 1} מתוך ${slots.length}${isBackup ? ' · שאלת גיבוי' : ''}`;
+  $('step').textContent = inBonus ? 'שאלת בונוס' : `שאלה ${slotIdx + 1} מתוך ${slots.length}${isBackup ? ' · שאלת גיבוי' : ''}`;
+  $('qCard').classList.toggle('bonus-q', inBonus);
   $('qType').textContent = Q.type === 'מי טען' ? 'מי טען?' : 'מה המושג?';
   $('qText').textContent = Q.text;
-  clearSuggest(); $('answer').value = ''; setInput(false);
+  clearSuggest(); $('answer').value = ''; setInput(false); tries = [];
   phase = 'read'; deadline = Date.now() + READ_MS;   // 3 שניות קריאה: בלי טיימר ובלי תיבת תשובה
   runTimer();
 }
@@ -183,6 +185,7 @@ function clearSuggest() { pending = null; $('suggest').hidden = true; $('answer'
 function submit() {
   if (phase !== 'answer') return;
   const typed = $('answer').value.trim(); if (!typed) return;
+  if (tries[tries.length - 1] !== typed) tries.push(typed);
   if (pending && typed === lastSent) return finish(pending);  // Enter שני מאשר את ההצעה
   const r = check(q(), typed);
   if (r.kind === 'correct') return finish(r.ans);
@@ -200,9 +203,11 @@ function submit() {
 }
 
 function finish(ans) {
+  const typed = [...new Set(tries)].join(' · ');   // כל הניסיונות בשאלה הזאת, בשביל הדיווח
   clearInterval(tick); phase = 'reveal'; setInput(false); clearSuggest(); document.body.classList.remove('hurry');
   const tierKey = ans ? ans.tier : 'prole', T = TIERS[tierKey], Q = q();
-  log.push({ Q, tierKey, slot: slotIdx, backup: isBackup }); renderPips();
+  if (inBonus) return finishBonus(Q, tierKey, T, typed);
+  log.push({ Q, tierKey, slot: slotIdx, backup: isBackup, typed }); renderPips();
   const from = progress, to = Math.min(MAX_NO_BONUS, progress + T.f);
   progress = to; score += T.p;
   if (T.f === 0) return showResult(T, from, to, tierKey);
@@ -228,7 +233,7 @@ function countYears(from, to, done) {
   })();
 }
 function showResult(T, from, to, key) {
-  $('qCard').hidden = true; $('dock').hidden = true; $('result').hidden = false;
+  $('qCard').hidden = true; $('dock').hidden = true; $('result').hidden = false; resetReport();
   // קודם מופיע סמל הדרגה לבד, ורק אחריו הנתונים אחד אחרי השני
   $('result').classList.remove('staged'); void $('result').offsetWidth;
   const rc = $('result').getBoundingClientRect(), ic = $('rankIcon').getBoundingClientRect();
@@ -240,19 +245,39 @@ function showResult(T, from, to, key) {
   $('pts').textContent = `+${T.p} נקודות`;
   $('moved').textContent = T.f > 0 ? `התקדמת מ־${fmtYear(yearAt(from))} ל־${fmtYear(yearAt(to))}` : 'נשארת במקום';
   const failedMain = T.f === 0 && !isBackup && !!slots[slotIdx].backup, last = slotIdx === slots.length - 1;
-  $('next').textContent = last && !failedMain ? 'לסיכום' : 'לשאלה הבאה';   // גם כשעוברים לשאלת גיבוי רשום "לשאלה הבאה"
+  // מי שענתה 7 אליטה ויש שאלת בונוס להיום: עוברת לשאלת הבונוס ולא ישר לסיכום
+  const toBonus = last && !failedMain && !!bonusQ && log.every(l => l.tierKey === 'elite');
+  $('next').textContent = toBonus ? 'לשאלת הבונוס' : last && !failedMain ? 'לסיכום' : 'לשאלה הבאה';   // גם כשעוברים לשאלת גיבוי רשום "לשאלה הבאה"
   $('next').classList.toggle('fail', T.f === 0);   // לא הצלחת: כפתור אפור
   $('next').onclick = () => {
     if (failedMain) { isBackup = true; return startQuestion(); }
     isBackup = false;
+    if (toBonus) { inBonus = true; return startQuestion(); }
     if (last) return endGame();
     slotIdx++; startQuestion();
   };
   $('next').focus();
 }
+// שאלת הבונוס: תשובה נכונה בכל דרגה פותחת את שלב הבונוס. אין נקודות ואין שאלת גיבוי
+function finishBonus(Q, tierKey, T, typed) {
+  bonusWon = tierKey !== 'prole';
+  log.push({ Q, tierKey, slot: slots.length, backup: false, bonus: true, typed });
+  resetReport();
+  $('qCard').hidden = true; $('dock').hidden = true; $('result').hidden = false;
+  $('result').classList.remove('staged'); void $('result').offsetWidth; $('result').classList.add('staged');
+  $('rankIcon').innerHTML = iconSvg(tierKey); $('rankIcon').className = 'rank-icon ' + tierKey;
+  $('result').style.setProperty('--tc', `var(--t-${tierKey})`);
+  $('rank').textContent = T.n; $('rank').className = 'rank tc-' + tierKey;
+  $('pts').textContent = 'שאלת בונוס';
+  $('moved').textContent = bonusWon ? 'פתחת את שלב הבונוס!' : 'הפעם לא. שלב הבונוס נשאר נעול';
+  $('next').textContent = 'לסיכום'; $('next').classList.toggle('fail', !bonusWon);
+  $('next').onclick = () => { inBonus = false; endGame(); };
+  $('next').focus();
+}
 
 function endGame() {
-  const bonus = log.every(l => l.tierKey === 'elite');   // בונוס: כל התשובות ברמת אליטה
+  // בונוס: כל התשובות ברמת אליטה, וגם תשובה נכונה לשאלת הבונוס (אם אין שאלת בונוס היום: מספיקות 7 אליטה)
+  const bonus = bonusQ ? bonusWon : log.every(l => l.tierKey === 'elite');
   const show = () => {
     $('result').hidden = true; $('final').hidden = false; $('step').textContent = 'סיכום';
     $('fDay').textContent = 'יום #1 הסתיים · ' + (topic === 'all' ? 'הכל מהכל' : (courses.find(c => c.id === topic) || {}).name);
@@ -265,7 +290,7 @@ function endGame() {
     for (const l of log) {
       const d = document.createElement('details'), s = document.createElement('summary');
       const tag = Object.assign(document.createElement('span'), { className: 'tag tc-' + l.tierKey, textContent: TIERS[l.tierKey].n });
-      s.append(`${l.slot + 1}${l.backup ? ' (גיבוי)' : ''}. ${l.Q.text} · `, tag);
+      s.append(`${l.bonus ? 'בונוס' : l.slot + 1}${l.backup ? ' (גיבוי)' : ''}. ${l.Q.text} · `, tag);
       const ul = Object.assign(document.createElement('ul'), { className: 'ans' });
       for (const a of [...l.Q.answers].sort((x, y) => TIER_ORDER.indexOf(x.tier) - TIER_ORDER.indexOf(y.tier))) {
         const li = document.createElement('li');
@@ -345,7 +370,7 @@ function drawFinal() {
 }
 
 function reset() {
-  slotIdx = 0; isBackup = false; progress = 0; score = 0; log = [];
+  slotIdx = 0; isBackup = false; progress = 0; score = 0; log = []; inBonus = false; bonusWon = false;
   $('final').hidden = true; document.body.classList.remove('summary'); setPos(0, false); showYear(0); startQuestion();
 }
 
@@ -362,6 +387,24 @@ $('start').addEventListener('click', () => {
   setPos(0, true);                       // יורדים מהקולאז' אל מצב הטבע
   setTimeout(startQuestion, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1700);
 });
+// ---------- דיווח על בעיה בשאלה (במסך הדרגה) ----------
+// כרגע הדיווח נשמר בדפדפן בלבד. בשלב 8 הוא יישלח לגיליון של דריה (Apps Script)
+function resetReport() {
+  const l = log[log.length - 1];
+  $('report').hidden = true; $('reportOpen').hidden = false; $('reportDone').hidden = true;
+  $('reportText').value = ''; $('reportText').disabled = false; $('reportSend').hidden = false;
+  $('reportTyped').textContent = l && l.typed ? `מה שהקלדת: ${l.typed}` : 'לא הוקלדה תשובה';
+}
+$('reportOpen').addEventListener('click', () => { $('reportOpen').hidden = true; $('report').hidden = false; $('reportText').focus(); });
+$('report').addEventListener('submit', e => {
+  e.preventDefault();
+  const note = $('reportText').value.trim(); if (!note) return $('reportText').focus();
+  const l = log[log.length - 1];
+  const rep = { date: new Date().toISOString(), id: l.Q.id, question: l.Q.text, typed: l.typed || '', tier: l.tierKey, note, topic };
+  try { const all = JSON.parse(localStorage.getItem('mandate.reports') || '[]'); all.push(rep); localStorage.setItem('mandate.reports', JSON.stringify(all)); } catch (err) {}
+  $('reportText').disabled = true; $('reportSend').hidden = true; $('reportDone').hidden = false;
+});
+
 // ---------- בחירת נושא: קורס אחד, או "הכל מהכל". נושא שעוד אין בו שאלות מסומן "בקרוב" ----------
 function renderTopics() {
   const has = id => id === 'all' || allSlots.some(s => s.course === id);
@@ -383,10 +426,13 @@ function applyTopic(id) {
   if (id !== 'all' && !allSlots.some(s => s.course === id)) id = 'all';
   topic = id; try { localStorage.setItem('mandate.topic', id); } catch (e) {}
   slots = dailyPick(id === 'all' ? allSlots : allSlots.filter(s => s.course === id), id);
+  // שאלת בונוס אחת ליום, מאותו נושא. אם אין לנושא שאלת בונוס, לוקחים מכל הנושאים
+  const bp = allBonus.filter(b => id === 'all' || b.course === id);
+  bonusQ = dailyPick((bp.length ? bp : allBonus).map(b => ({ b })), id + '|bonus').map(x => x.b)[0] || null;
   renderTopics(); renderPips();
 }
 fetch('questions.json').then(r => r.json()).then(d => {
-  allSlots = d.slots; courses = d.courses || [];
+  allSlots = d.slots; courses = d.courses || []; allBonus = d.bonus || [];
   let saved = 'all'; try { saved = localStorage.getItem('mandate.topic') || 'all'; } catch (e) {}
   applyTopic(saved); drawStrata(); showYear(0); $('step').textContent = '';
 })

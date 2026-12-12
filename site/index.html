@@ -60,6 +60,13 @@
       <p class="pts" id="pts"></p>
       <p class="moved" id="moved"></p>
       <button type="button" class="next" id="next"></button>
+      <button type="button" class="report-open" id="reportOpen">⚑ דיווח על בעיה בשאלה</button>
+      <form class="report" id="report" hidden>
+        <p class="report-typed" id="reportTyped"></p>
+        <textarea id="reportText" rows="3" maxlength="500" placeholder="מה הבעיה? למשל: התשובה שלי נכונה ולא התקבלה, או שהדרגה לא נכונה"></textarea>
+        <button type="submit" class="report-send" id="reportSend">לשלוח דיווח</button>
+        <p class="report-done" id="reportDone" hidden>תודה! הדיווח נשמר ונבדוק אותו.</p>
+      </form>
     </div>
 
     <div class="card final" id="final" hidden>
