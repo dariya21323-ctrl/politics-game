@@ -13,6 +13,13 @@ html,body{margin:0;height:auto;overflow:auto;background:#04060b}
 .bx-wave{animation:ioWave 1.4s ease-in-out infinite alternate}
 .bx-paper{animation:bxPaper 14s linear infinite}@keyframes bxPaper{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(60px,1080px) rotate(540deg);opacity:.6}}
 .bx-bell{transform-origin:0 -26px;animation:bxBell 1.2s ease-in-out infinite alternate}@keyframes bxBell{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.bp-swing{animation:bpSwing 3s ease-in-out infinite alternate}@keyframes bpSwing{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.bp-handL,.bp-handR{animation:bpHand 3s ease-in-out infinite alternate}.bp-handR{animation-delay:-1.5s}@keyframes bpHand{to{transform:translateY(10px)}}
+.bp-pullL,.bp-pullR{animation:bpHand 3s ease-in-out infinite alternate}.bp-pullR{animation-delay:-1.5s}
+.bc-climb{animation:bcClimb 10s ease-in-out infinite}@keyframes bcClimb{0%{transform:translateY(0)}80%,100%{transform:translateY(calc(var(--h) * -1))}}
+.bc-rain{animation:bcRain 10s linear infinite}@keyframes bcRain{0%{transform:translateY(0) scaleX(1)}25%{transform:translateY(250px) scaleX(.2)}50%{transform:translateY(500px) scaleX(1)}75%{transform:translateY(750px) scaleX(.2)}100%{transform:translateY(1000px) scaleX(1)}}
+.by-bob{animation:byBob 4s ease-in-out infinite alternate}@keyframes byBob{to{transform:translateY(6px)}}
+.by-wave{animation:byWave 6s linear infinite}@keyframes byWave{to{transform:translateX(160px)}}
 </style></head>
 <body><div id="list"></div>
 <script src="scenes.js"></script><script src="intro.js"></script><script src="bonus-options.js"></script>
@@ -21,5 +28,8 @@ document.getElementById('list').innerHTML = [
   ['now', 'הגרסה הנוכחית: עיר הזהב', 'מגדלי זכוכית, בנק הזהב, בורסה, לימוזינה', () => SCENES[8]()],
   ['floor', 'אפשרות א: אולם הבורסה', 'מסך ענק עם גרף ומניות, פעמון זהב, סוחרים בז׳קטים צבעוניים, ניירות עפים', BONUS_OPTS.floor],
   ['board', 'אפשרות ב: חדר הישיבות', 'מנהלים ליד שולחן ארוך בראש מגדל. העיר והפרלמנט קטנטנים למטה', BONUS_OPTS.board],
+  ['puppet', 'אפשרות ג: מפעיל הבובות', 'עשיר ענק מחזיק חוטים, והפוליטיקאים בובות על במה מול הפרלמנט', BONUS_OPTS.puppet],
+  ['coins', 'אפשרות ד: עיר המטבעות', 'גורדי שחקים מערימות מטבעות, אנשים מטפסים בסולמות, גשם של מטבעות', BONUS_OPTS.coins],
+  ['yacht', 'אפשרות ה: היאכטה', 'מסיבה על יאכטה ענקית עם מסוק, ועובדים סוחבים ארגזים על המזח', BONUS_OPTS.yacht],
 ].map(([k, t, s, f]) => `<section class="opt" id="o-${k}"><div class="tag">${t}<small>${s}</small></div>${f()}</section>`).join('');
 </script></body></html>
