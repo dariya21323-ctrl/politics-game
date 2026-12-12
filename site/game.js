@@ -93,6 +93,17 @@ function yearAt(p) {
   return Math.round(ERAS[i].y + f * (ERAS[i + 1].y - ERAS[i].y));
 }
 const fmtYear = y => y < 0 ? `${Math.abs(y).toLocaleString('he-IL')} לפנה״ס` : y < 1500 ? `${y} לספירה` : String(y);
+// צבע הבסיס של הממשק משתנה לפי התקופה, כדי להתאים לרקע. במסך הפתיחה ובסיכום: לבנדר (החלטה מ־12.12.2026)
+const INTRO_ACCENT = '#C4B0F5';
+const ERA_ACCENTS = ['#F2A65A', '#6FD3E0', '#F0DDA8', '#F4A98A', '#B9D4F5', '#F06A5A', '#7FD1B0', '#8EC5FF', '#F5C76B'];
+let accentP = 0;
+function setAccent(p) {
+  if (p !== undefined) accentP = p;
+  const b = document.body.classList, home = !started || b.contains('summary');
+  const i = Math.max(0, Math.min(ERAS.length - 1, Math.round(accentP)));   // מחליפים צבע באמצע הדרך בין שתי סצנות
+  if (!new URLSearchParams(location.search).get('accent'))
+    document.documentElement.style.setProperty('--gold', home ? INTRO_ACCENT : ERA_ACCENTS[i]);
+}
 const eraAt = p => ERAS[Math.max(0, Math.min(Math.floor((p || 0) + 1e-9), ERAS.length - 1))].n;
 
 // ---------- מצב ----------
@@ -140,7 +151,7 @@ function setPos(p, animate) {
   pin.style.top = railPct(p) + '%';
   [...$('rail').children].forEach((t, i) => t.classList.toggle('near', Math.abs(p - i) < 0.6)); // תווית שהסמן מכסה
 }
-function showYear(p) { const y = fmtYear(yearAt(p)); $('year').textContent = y; $('sinkYear').textContent = y; $('eraName').textContent = eraAt(p); $('hudYear').textContent = `${y} · ${eraAt(p)}`; }
+function showYear(p) { setAccent(p); const y = fmtYear(yearAt(p)); $('year').textContent = y; $('sinkYear').textContent = y; $('eraName').textContent = eraAt(p); $('hudYear').textContent = `${y} · ${eraAt(p)}`; }
 
 // שורת הריבועים למעלה: ריבוע לכל שאלה. הנוכחית מהבהבת באדום, ושאלה שנענתה נצבעת בצבע הדרגה
 // (אם עברת לשאלת גיבוי, הריבוע נצבע מחדש לפי התשובה לשאלת הגיבוי)
@@ -305,7 +316,7 @@ function endGame() {
   };
   // בסוף: העולם עולה בחזרה עד מסך הפתיחה, והוא הרקע של הסיכום
   const flyHome = () => {
-    $('result').hidden = true; document.body.classList.add('summary');
+    $('result').hidden = true; document.body.classList.add('summary'); setAccent();
     const st = $('strata'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     st.style.transition = reduce ? 'none' : 'transform 3.4s cubic-bezier(.55,0,.25,1)';
     st.style.transform = 'translateY(0px)';
@@ -385,7 +396,7 @@ addEventListener('resize', drawStrata);
 
 $('start').addEventListener('click', () => {
   if (!slots.length) return;
-  started = true; document.body.classList.remove('intro'); $('intro').hidden = true;
+  started = true; document.body.classList.remove('intro'); $('intro').hidden = true; setAccent(0);
   setPos(0, true);                       // יורדים מהקולאז' אל מצב הטבע
   setTimeout(startQuestion, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1700);
 });

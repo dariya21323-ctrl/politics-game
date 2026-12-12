@@ -538,3 +538,7 @@ body.summary .play{padding-block:24px}
 .report-send{align-self:flex-start;background:var(--gold);color:#14102a;border:0;border-radius:9px;padding:8px 16px;font:700 14px "Assistant",sans-serif;cursor:pointer}
 .report-done{margin:0;color:var(--gold);font-weight:700}
 .result.staged .report-open{animation:fadeUp .45s ease-out 2.6s both}
+
+/* צבע הבסיס מתחלף בהדרגה בין התקופות */
+@property --gold{syntax:'<color>';inherits:true;initial-value:#C4B0F5}
+:root{transition:--gold 1.2s ease}
