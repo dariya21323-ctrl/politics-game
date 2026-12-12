@@ -522,3 +522,9 @@ body.summary .play{padding-block:24px}
 .intro-fade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 22% at 50% 44%,#04060b80,transparent 100%),linear-gradient(transparent 86%,#04060b)}
 .intro-screen{padding-bottom:12vh}
 @media (max-width:600px){.topics{flex-wrap:nowrap;gap:5px;width:auto;top:10px}.topic{font-size:12px;padding:6px 9px;white-space:nowrap}.topic small{display:none}}
+
+/* בונוס "מפעיל הבובות": הבובות מתנדנדות והידיים עולות ויורדות */
+.bp-swing{animation:bpSwing 3s ease-in-out infinite alternate}@keyframes bpSwing{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.bp-handL,.bp-handR{animation:bpHand 3s ease-in-out infinite alternate}.bp-handR{animation-delay:-1.5s}@keyframes bpHand{to{transform:translateY(10px)}}
+.bp-pullL,.bp-pullR{animation:bpHand 3s ease-in-out infinite alternate}.bp-pullR{animation-delay:-1.5s}
+@media(prefers-reduced-motion:reduce){.bp-swing,.bp-handL,.bp-handR,.bp-pullL,.bp-pullR{animation:none}}

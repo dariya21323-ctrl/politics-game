@@ -2,7 +2,7 @@
 // סצנות מלאות: מצב הטבע (0), שבט (1), כפר (2), עיר (3), ממלכה (4), דיקטטורה (5) ופרלמנט (6). לשאר התקופות יש בינתיים תמונה זמנית.
 window.SCENES = {};
 // הצבע בראש כל סצנה (השמיים). התחתית של הסצנה שמעליה נמסה אל הצבע הזה, כדי שהמעבר יהיה חלק
-window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0', 7: '#142250', 8: '#2a6a8a' };
+window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: '#0a1430', 5: '#141418', 6: '#3a78c0', 7: '#142250', 8: '#6a1420' };
 {
   // מספרים "אקראיים" קבועים, כדי שהיער ייראה אותו דבר בכל טעינה
   let seed = 7;
@@ -1143,6 +1143,48 @@ window.SCENE_TOP = { 0: '#04060b', 1: '#173a6e', 2: '#3f78b8', 3: '#3a2a5a', 4: 
     <path d="M-4 -52l-6 -40" stroke="#4a6a3a" stroke-width="14" stroke-linecap="round"/><circle cx="-10" cy="-104" r="10" fill="url(#kgSkin)"/><rect x="-38" y="-108" width="28" height="30" rx="3" fill="#2a9a6a"/><path d="M-8 -86l26 26" stroke="#4a6a3a" stroke-width="6"/></g></g></g>
 </svg>`.replace('DEFS', defs);
   };
+
+  // ---------- השליט הקפיטליסטי (בונוס), גרסה 3 שנבחרה (12.12.2026): "מפעיל הבובות".
+  // במה עם וילונות אדומים ופרלמנט קטן. עשיר ענק עם מגבעת מחזיק מוטות עם חוטים, והפוליטיקאים תלויים עליהם כמו בובות.
+  // זז: הידיים עולות ויורדות, והבובות מתנדנדות. גרסת עיר הזהב נשמרה כטיוטה SCENE_DRAFTS.capitalistGold ----------
+  window.SCENE_DRAFTS.capitalistGold = SCENES[8];
+  {
+    const svg = (inner, defs) => `<svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${inner}</svg>`;
+    const gold = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#e8b840"/><stop offset="1" stop-color="#8a6018"/></linearGradient>`;
+  SCENES[8] = () => {
+    const puppet = (x, y, suit, tie, d) => `<g transform="translate(${x} 0)"><g class="bp-swing" style="animation-delay:${d}s"><path d="M0 230V${y - 150}M-30 230V${y - 70}M30 230V${y - 70}" stroke="#e8e0c8" stroke-width="1.6" opacity=".8"/>
+      <g transform="translate(0 ${y})"><path d="M-9 -60l-6 60h10l5-60zM1 -60l6 60h10l-6-60z" fill="#1a1a22"/><path d="M-20 -126q20-10 40 0l4 68h-48z" fill="${suit}"/><path d="M-4 -128l4 24l4 -24z" fill="#fff"/><path d="M-1.5 -124l1.5 18l1.5 -18z" fill="${tie}"/>
+      <path d="M-20 -120l-12 52M20 -120l12 52" stroke="${suit}" stroke-width="10" stroke-linecap="round"/><circle cx="0" cy="-142" r="16" fill="#e8b890"/><path d="M-6 -146h3M4 -146h3M-5 -135q5 4 10 0" stroke="#3a2a1a" stroke-width="2"/><circle cx="-30" cy="-66" r="2" fill="#c8a050"/><circle cx="30" cy="-66" r="2" fill="#c8a050"/></g></g></g>`;
+    let drape = '';
+    for (let k = 0; k < 9; k++) drape += `<path d="M${k * 22} 0v1000" stroke="#000" stroke-opacity=".18" stroke-width="8"/>`;
+    return svg(`
+  <rect width="1600" height="1000" fill="#14080c"/>
+  <path d="M0 0h1600v1000h-1600z" fill="url(#bpBack)"/>
+  <g transform="translate(800 110)">
+    <path d="M-330 420q0-200 120-250h420q120 50 120 250z" fill="url(#bpSuit)"/><path d="M-60 170l60 150l60 -150z" fill="#f4efe2"/><path d="M-14 190l14 120l14 -120z" fill="#8a1e2e"/>
+    <path d="M-120 170l60 0l60 150l-80 -40z" fill="#14101a"/><path d="M120 170l-60 0l-60 150l80 -40z" fill="#14101a"/><circle cx="-130" cy="260" r="10" fill="url(#bpGold)"/>
+    <path d="M-80 170q0-90 80-96q80 6 80 96z" fill="#e0a882"/><path d="M-80 170q0-90 80-96q80 6 80 96z" fill="#000" opacity=".35"/>
+    <path d="M-110 60h220v-12h-220z" fill="#0c080c"/><path d="M-72 48v-120h144v120z" fill="#0c080c"/><path d="M-72 22h144v14h-144z" fill="#8a1e2e"/>
+    <path d="M-36 128q36 20 72 0" stroke="#3a1e14" stroke-width="5" fill="none"/><path d="M-40 92h22M18 92h22" stroke="#1a0e0a" stroke-width="6" stroke-linecap="round"/><path d="M-30 112q30 10 60 0" stroke="#3a2a20" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <g class="bp-handL"><path d="M-300 380q-60 -100 -110 -230" stroke="url(#bpSuit)" stroke-width="70" stroke-linecap="round" fill="none"/><circle cx="-412" cy="140" r="34" fill="#e0a882"/><path d="M-480 120h140" stroke="#5a3a1a" stroke-width="10" stroke-linecap="round"/></g>
+    <g class="bp-handR"><path d="M300 380q60 -100 110 -230" stroke="url(#bpSuit)" stroke-width="70" stroke-linecap="round" fill="none"/><circle cx="412" cy="140" r="34" fill="#e0a882"/><path d="M340 120h140" stroke="#5a3a1a" stroke-width="10" stroke-linecap="round"/></g>
+  </g>
+  <path d="M0 0h200v1000H0z" fill="url(#bpCurtain)"/>${drape}<g transform="translate(1600 0) scale(-1 1)"><path d="M0 0h200v1000H0z" fill="url(#bpCurtain)"/>${drape}</g>
+  <path d="M0 0h1600v60H0z" fill="#6a1420"/><path d="M0 60q100 40 200 0t200 0t200 0t200 0t200 0t200 0t200 0t200 0v-10h-1600z" fill="#8a1e2e"/>
+  <g transform="translate(800 820)"><path d="M-170 0v-110h340v110z" fill="#e8e2d6"/><path d="M-180 -110h360v-12h-360z" fill="#d0cabe"/><path d="M-80 -122q80-110 160 0z" fill="#7ab8a4"/>${[-150, -110, -70, -30, 10, 50, 90, 130].map(x => `<rect x="${x}" y="-104" width="18" height="96" fill="#d0cabe"/>`).join('')}</g>
+  <path d="M-20 820H1620V1000H-20z" fill="url(#bpStage)"/><path d="M-20 820H1620" stroke="#c8a050" stroke-width="4"/>
+  <ellipse cx="800" cy="880" rx="560" ry="80" fill="#fff4d0" opacity=".12"/>
+  <g class="bp-pullL"><g transform="translate(0 0)">${puppet(388, 900, '#2a3a6a', '#c84a4a', 0)}${puppet(560, 920, '#4a2a2a', '#3a6ac8', -0.8)}</g></g>
+  <g class="bp-pullR">${puppet(1040, 920, '#2a4a3a', '#e8c040', -0.4)}${puppet(1212, 900, '#3a3a44', '#8a3ac8', -1.2)}</g>
+  <path d="M-20 980H1620V1000H-20z" fill="#2a1810"/>`, `
+  <radialGradient id="bpBack" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#3a1e2a"/><stop offset="1" stop-color="#0c0608"/></radialGradient>
+  <linearGradient id="bpSuit" x1="0" x2="1"><stop offset="0" stop-color="#2a2430"/><stop offset="1" stop-color="#0c0a10"/></linearGradient>
+  <linearGradient id="bpCurtain" x1="0" x2="1"><stop offset="0" stop-color="#5a0e18"/><stop offset="1" stop-color="#9a2030"/></linearGradient>
+  <linearGradient id="bpStage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4020"/><stop offset="1" stop-color="#2a1608"/></linearGradient>${gold('bpGold')}`);
+  };
+
+  }
+
 
 
 }
