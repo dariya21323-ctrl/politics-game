@@ -362,22 +362,6 @@ $('start').addEventListener('click', () => {
   setPos(0, true);                       // יורדים מהקולאז' אל מצב הטבע
   setTimeout(startQuestion, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1700);
 });
-// כפתור בדיקה זמני: יורד עד שלב הבונוס כאילו כל התשובות היו ברמת אליטה, ונשאר שם עד שלוחצים "לסיכום"
-$('testBonus').addEventListener('click', () => {
-  if (!slots.length) return;
-  started = true; document.body.classList.remove('intro'); $('intro').hidden = true;
-  log = slots.map((s, i) => ({ Q: s.main, tierKey: 'elite', slot: i, backup: false }));
-  score = slots.length * TIERS.elite.p; slotIdx = slots.length - 1; renderPips();
-  setPos(0, true);
-  setTimeout(() => {
-    progress = MAX_NO_BONUS;
-    countYears(0, MAX_NO_BONUS, () => setTimeout(() => {
-      progress = ERAS.length - 1;
-      countYears(MAX_NO_BONUS, progress, () => { $('testDone').hidden = false; });
-    }, 1200));
-  }, 1700);
-});
-$('testDone').addEventListener('click', () => { $('testDone').hidden = true; endGame(); });
 // ---------- בחירת נושא: קורס אחד, או "הכל מהכל". נושא שעוד אין בו שאלות מסומן "בקרוב" ----------
 function renderTopics() {
   const has = id => id === 'all' || allSlots.some(s => s.course === id);

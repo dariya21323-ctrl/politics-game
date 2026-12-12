@@ -486,8 +486,6 @@ body.summary .play{padding-block:24px}
 @media(prefers-reduced-motion:reduce){.kg-glint,.kg-load,.kg-jet,.kg-sweep,.kg-bike,.kg-rays{animation:none}}
 
 /* כפתור בדיקה זמני לשלב הבונוס */
-.test-bonus{margin-top:12px;background:#0b101a99;border:1px dashed #ffffff66;color:#e8e4f4;font:600 14px "Assistant",sans-serif;padding:7px 16px;border-radius:9px;cursor:pointer}
-.test-done{position:fixed;bottom:36px;left:50%;translate:-50% 0;z-index:6}
 
 /* בחירת נושא בראש מסך הפתיחה */
 .topics{position:absolute;top:18px;left:50%;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(94vw,720px)}
