@@ -95,7 +95,8 @@ function yearAt(p) {
 const fmtYear = y => y < 0 ? `${Math.abs(y).toLocaleString('he-IL')} לפנה״ס` : y < 1500 ? `${y} לספירה` : String(y);
 // צבע הבסיס של הממשק משתנה לפי התקופה, כדי להתאים לרקע. במסך הפתיחה ובסיכום: לבנדר (החלטה מ־12.12.2026)
 const INTRO_ACCENT = '#C4B0F5';
-const ERA_ACCENTS = ['#F2A65A', '#6FD3E0', '#F0DDA8', '#F4A98A', '#B9D4F5', '#F06A5A', '#7FD1B0', '#8EC5FF', '#F5C76B'];
+// הצבעים לפי תקופה נדחו ("יותר מדי שינוי"). בכל התקופות: אפור חם, שונה מהכסף של דרגת פרלמנט
+const ERA_ACCENTS = Array(9).fill('#BDB6AA');
 let accentP = 0;
 function setAccent(p) {
   if (p !== undefined) accentP = p;
