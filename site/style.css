@@ -542,3 +542,4 @@ body.summary .play{padding-block:24px}
 /* צבע הבסיס מתחלף בהדרגה בין התקופות */
 @property --gold{syntax:'<color>';inherits:true;initial-value:#C4B0F5}
 :root{transition:--gold 1.2s ease}
+.result .report-open{display:block;margin:14px auto 0}
