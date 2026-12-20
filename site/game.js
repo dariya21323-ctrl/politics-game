@@ -413,6 +413,18 @@ function resetReport() {
   $('reportText').value = ''; $('reportText').disabled = false; $('reportSend').hidden = false;
   $('reportTyped').textContent = l && l.typed ? `מה שהקלדת: ${l.typed}` : 'לא הוקלדה תשובה';
 }
+// באב הטיפוס (ב־Claude) הדיווחים נשלחים גם למאגר שClaude קורא. באתר האמיתי זה יוחלף ב־Apps Script (שלב 8)
+let reportDb = null;
+if (window.claude && claude.use) claude.use('db').then(d => { reportDb = d; flushReports(); }).catch(() => {});
+async function flushReports() {
+  if (!reportDb) return;
+  let all = []; try { all = JSON.parse(localStorage.getItem('mandate.reports') || '[]'); } catch (e) { return; }
+  for (const r of all) {
+    if (r.sent) continue;
+    try { await reportDb.doc('reports/r' + Date.parse(r.date) + '-' + (r.id || 'q')).set(r); r.sent = true; } catch (e) { break; }
+  }
+  try { localStorage.setItem('mandate.reports', JSON.stringify(all)); } catch (e) {}
+}
 $('reportOpen').addEventListener('click', () => { $('reportOpen').hidden = true; $('report').hidden = false; $('reportText').focus(); });
 $('report').addEventListener('submit', e => {
   e.preventDefault();
@@ -420,6 +432,7 @@ $('report').addEventListener('submit', e => {
   const l = log[log.length - 1];
   const rep = { date: new Date().toISOString(), id: l.Q.id, question: l.Q.text, typed: l.typed || '', tier: l.tierKey, note, topic };
   try { const all = JSON.parse(localStorage.getItem('mandate.reports') || '[]'); all.push(rep); localStorage.setItem('mandate.reports', JSON.stringify(all)); } catch (err) {}
+  flushReports();
   $('reportText').disabled = true; $('reportSend').hidden = true; $('reportDone').hidden = false;
 });
 
