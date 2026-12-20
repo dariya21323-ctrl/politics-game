@@ -45,9 +45,9 @@
         <span class="sink-gain" id="sinkGain" aria-hidden="true"></span>
         <div class="timer"><div class="bar" id="bar"></div></div>
         <p class="phase" id="phase"></p>
-        <button type="button" class="suggest" id="suggest" hidden></button>
+        <div class="suggest" id="suggest" role="group" aria-label="הצעת תיקון" hidden></div>
         <form id="form" autocomplete="off">
-          <input id="answer" type="text" inputmode="text" enterkeyhint="send" aria-label="התשובה שלך" placeholder="התשובה שלך…" disabled>
+          <input id="answer" type="text" inputmode="text" enterkeyhint="send" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="התשובה שלך" placeholder="התשובה שלך…" disabled>
           <button type="submit" id="send" disabled>שליחה</button>
         </form>
       </div>

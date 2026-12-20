@@ -202,18 +202,26 @@ function submit() {
   if (phase !== 'answer') return;
   const typed = $('answer').value.trim(); if (!typed) return;
   if (tries[tries.length - 1] !== typed) tries.push(typed);
-  // Enter שני מאשר את ההצעה, אבל רק אם ההצעה הוצגה לפחות CONFIRM_MS. כך לחיצה כפולה מהירה לא שולחת בלי שראו את ההצעה
-  if (pending && typed === lastSent) return Date.now() - suggestAt >= CONFIRM_MS ? finish(pending) : undefined;
+  // כשמוצגת הצעה "התכוונת ל", Enter לא מחליט: בוחרים בכפתור "כן" או "לא" (תיקון מ־20.12.2026)
+  if (pending && typed === lastSent) { $('suggest').classList.remove('nudge'); void $('suggest').offsetWidth; $('suggest').classList.add('nudge'); return; }
   const r = check(q(), typed);
   if (r.kind === 'correct') return finish(r.ans);
   if (r.kind === 'suggest') {
     pending = r.ans; lastSent = typed;
     $('answer').classList.add('bad');
-    $('suggest').innerHTML = '';
-    $('suggest').append('התכוונת ל: ', Object.assign(document.createElement('b'), { textContent: r.ans.display }), '? (Enter שוב לאישור)');
-    $('suggest').hidden = false; suggestAt = Date.now(); return;
+    const sg = $('suggest'); sg.innerHTML = '';
+    const yes = Object.assign(document.createElement('button'), { type: 'button', className: 'sg-yes', textContent: 'כן' });
+    const no = Object.assign(document.createElement('button'), { type: 'button', className: 'sg-no', textContent: 'לא, זו התשובה שלי' });
+    yes.onclick = () => { if (pending && phase === 'answer' && Date.now() - suggestAt >= CONFIRM_MS) finish(pending); };
+    no.onclick = () => { if (phase === 'answer') markWrong(); };
+    const txt = document.createElement('span'); txt.append('התכוונת ל: ', Object.assign(document.createElement('b'), { textContent: r.ans.display }), '?');
+    const btns = document.createElement('span'); btns.className = 'sg-btns'; btns.append(yes, no);
+    sg.append(txt, btns); sg.hidden = false; suggestAt = Date.now(); return;
   }
-  // תשובה שגויה: המילה והתיבה באדום לרגע, ואז המילה נמחקת
+  markWrong();
+}
+// תשובה שגויה: המילה והתיבה באדום לרגע, ואז המילה נמחקת
+function markWrong() {
   clearSuggest();
   const inp = $('answer'); inp.classList.add('wrong'); inp.readOnly = true;
   setTimeout(() => { inp.classList.remove('wrong'); inp.readOnly = false; if (phase === 'answer') { inp.value = ''; inp.focus(); } }, WRONG_MS);
@@ -393,7 +401,6 @@ function reset() {
 
 // ---------- אירועים ----------
 $('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
-$('suggest').addEventListener('click', () => { if (pending && phase === 'answer' && Date.now() - suggestAt >= CONFIRM_MS) finish(pending); });
 $('answer').addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); });   // החזקת Enter לא שולחת שוב ושוב
 $('answer').addEventListener('input', () => { if (pending && $('answer').value.trim() !== lastSent) clearSuggest(); });
 $('again').addEventListener('click', reset);

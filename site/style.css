@@ -543,3 +543,13 @@ body.summary .play{padding-block:24px}
 @property --gold{syntax:'<color>';inherits:true;initial-value:#C4B0F5}
 :root{transition:--gold 1.2s ease}
 .result .report-open{display:block;margin:14px auto 0}
+
+/* הצעת תיקון: "התכוונת ל" עם כפתורי כן / לא */
+.suggest{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;box-sizing:border-box}
+.suggest .sg-btns{display:flex;gap:8px}
+.suggest button{min-height:36px;padding:0 14px;border-radius:9px;font:700 14px "Assistant",sans-serif;cursor:pointer}
+.suggest .sg-yes{background:var(--gold);color:#14102a;border:0}
+.suggest .sg-no{background:transparent;color:var(--ink);border:1px solid #ffffff55}
+.suggest.nudge{animation:sgNudge .35s ease}
+@keyframes sgNudge{25%{translate:-6px 0}75%{translate:6px 0}}
+.suggest[hidden]{display:none}
