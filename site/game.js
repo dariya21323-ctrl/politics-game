@@ -113,6 +113,8 @@ const $ = id => document.getElementById(id);
   if (/^[0-9a-f]{6}$/i.test(acc || '')) document.documentElement.style.setProperty('--gold', '#' + acc); }
 let allSlots = [], courses = [], topic = 'all', allBonus = [], bonusQ = null, inBonus = false, bonusWon = false;
 let slots = [], slotIdx = 0, isBackup = false, progress = 0, score = 0, log = [];
+const CONFIRM_MS = 800;
+let suggestAt = 0;   // מתי הוצגה ההצעה "התכוונת ל"
 let tries = [];   // כל מה שהוקלד בשאלה הנוכחית (בשביל הדיווח)
 let started = false, phase = 'idle', deadline = 0, tick = null, pending = null, lastSent = '';
 const q = () => inBonus ? bonusQ : slots[slotIdx][isBackup ? 'backup' : 'main'];
@@ -200,7 +202,8 @@ function submit() {
   if (phase !== 'answer') return;
   const typed = $('answer').value.trim(); if (!typed) return;
   if (tries[tries.length - 1] !== typed) tries.push(typed);
-  if (pending && typed === lastSent) return finish(pending);  // Enter שני מאשר את ההצעה
+  // Enter שני מאשר את ההצעה, אבל רק אם ההצעה הוצגה לפחות CONFIRM_MS. כך לחיצה כפולה מהירה לא שולחת בלי שראו את ההצעה
+  if (pending && typed === lastSent) return Date.now() - suggestAt >= CONFIRM_MS ? finish(pending) : undefined;
   const r = check(q(), typed);
   if (r.kind === 'correct') return finish(r.ans);
   if (r.kind === 'suggest') {
@@ -208,7 +211,7 @@ function submit() {
     $('answer').classList.add('bad');
     $('suggest').innerHTML = '';
     $('suggest').append('התכוונת ל: ', Object.assign(document.createElement('b'), { textContent: r.ans.display }), '? (Enter שוב לאישור)');
-    $('suggest').hidden = false; return;
+    $('suggest').hidden = false; suggestAt = Date.now(); return;
   }
   // תשובה שגויה: המילה והתיבה באדום לרגע, ואז המילה נמחקת
   clearSuggest();
@@ -390,7 +393,8 @@ function reset() {
 
 // ---------- אירועים ----------
 $('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
-$('suggest').addEventListener('click', () => { if (pending && phase === 'answer') finish(pending); });
+$('suggest').addEventListener('click', () => { if (pending && phase === 'answer' && Date.now() - suggestAt >= CONFIRM_MS) finish(pending); });
+$('answer').addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); });   // החזקת Enter לא שולחת שוב ושוב
 $('answer').addEventListener('input', () => { if (pending && $('answer').value.trim() !== lastSent) clearSuggest(); });
 $('again').addEventListener('click', reset);
 addEventListener('resize', drawStrata);
